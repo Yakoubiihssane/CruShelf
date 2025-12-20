@@ -1,0 +1,19 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #C4968F;
+  color: seashell;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Variables CSS pour réutiliser les couleurs */
+:root {
+  --bg-global: #C4968F;
+  --text-global: seashell;
+  --accent: #8B6F66;
+  --hover: #A8857E;
+}
