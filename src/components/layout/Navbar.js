@@ -2,8 +2,13 @@ import { Library, User, Menu } from 'lucide-react'
 import '../../styles/Navbar.css'
 import { useNavigate } from 'react-router-dom'
 
-export default function Navbar({ username, onMenuToggle }) {
+export default function Navbar({ username, onMenuToggle, onClose, onNavigate }) {
     const navigate = useNavigate()
+
+    const handleNavigation = (view) => {
+        onNavigate(view)
+        onClose()
+    }
 
     return (
         <nav className="navbar">
@@ -18,7 +23,7 @@ export default function Navbar({ username, onMenuToggle }) {
                 {/* User info */}
                 <div className="navbar-user">
                     <User size={20} className="navbar-user-icon" />
-                    <span>{username}</span>
+                    <span onClick={() => handleNavigation('profile')}>{username}</span>
                 </div>
 
                 {/* Hamburger button */}
