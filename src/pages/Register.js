@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { registerUser, validateEmail, validateUsername, validatePassword } from './../utils/auth'
 import './../styles/Register.css'
-import { BookOpen, Mail, Lock, User, ArrowLeft, UserPlus, AlertCircle } from 'lucide-react'
+import { BookOpen, Mail, Lock, User, ArrowLeft, UserPlus, AlertCircle, Eye, EyeOff } from 'lucide-react'
 
 export default function Register() {
     const navigate = useNavigate()
@@ -17,6 +17,10 @@ export default function Register() {
 
     // State des erreurs
     const [errors, setErrors] = useState({})
+
+    // State pour la visibilité du mot de passe
+    const [showPassword, setShowPassword] = useState(false)
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
     // Met à jour le champ correspondant quand l'utilisateur tape
     const handleChange = (e) => {
@@ -139,13 +143,20 @@ export default function Register() {
                         <div className="input-wrapper">
                             <Lock className="input-icon" size={20} />
                             <input
-                                type="password"
+                                type={showPassword ? "text" : "password"}
                                 name="password"
                                 placeholder="Mot de passe"
                                 value={formData.password}
                                 onChange={handleChange}
                                 className={errors.password ? 'error' : ''}
                             />
+                            <button
+                                type="button"
+                                className="show-password"
+                                onClick={() => setShowPassword(prev => !prev)}
+                            >
+                                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                            </button>
                         </div>
                         {errors.password && (
                             <span className="error-msg">
@@ -160,13 +171,20 @@ export default function Register() {
                         <div className="input-wrapper">
                             <Lock className="input-icon" size={20} />
                             <input
-                                type="password"
+                                type={showPassword ? "text" : "password"}
                                 name="confirmPassword"
                                 placeholder="Confirmer le mot de passe"
                                 value={formData.confirmPassword}
                                 onChange={handleChange}
-                                className={errors.confirmPassword ? 'error' : ''}
+                                className={errors.password ? 'error' : ''}
                             />
+                            <button
+                                type="button"
+                                className="show-password"
+                                onClick={() => setShowConfirmPassword(prev => !prev)}
+                            >
+                                {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                            </button>
                         </div>
                         {errors.confirmPassword && (
                             <span className="error-msg">

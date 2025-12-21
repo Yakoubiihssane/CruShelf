@@ -16,7 +16,7 @@ export const saveUsers = (users) => {
 // Vérifier si un username existe déjà
 export const usernameExists = (username) => {
     const users = getUsers()
-    return users.soome(user => user.username.toLoweCase() === username.toLoweCase())
+    return users.some(user => user.username.toLowerCase() === username.toLowerCase())
 }
 
 // Vérifier si un email existe déjà

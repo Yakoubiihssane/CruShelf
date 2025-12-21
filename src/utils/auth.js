@@ -24,9 +24,9 @@ export const validateUsername = (username) => {
 
 // Valider le mot de passe
 export const validatePassword = (pwd) => {
-    pwd.length >= 8 &&
-    /[a-zA-Z]/.test(pwd) &&
-    /[0-9]/.test(pwd)
+    return pwd.length >= 8 &&
+        /[a-zA-Z]/.test(pwd) &&
+        /[0-9]/.test(pwd)
 }
 
 // Créer un nouvel utilisateur
