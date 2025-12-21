@@ -171,12 +171,12 @@ export default function Register() {
                         <div className="input-wrapper">
                             <Lock className="input-icon" size={20} />
                             <input
-                                type={showPassword ? "text" : "password"}
+                                type={showConfirmPassword ? "text" : "password"}
                                 name="confirmPassword"
                                 placeholder="Confirmer le mot de passe"
                                 value={formData.confirmPassword}
                                 onChange={handleChange}
-                                className={errors.password ? 'error' : ''}
+                                className={errors.confirmPassword ? 'error' : ''}
                             />
                             <button
                                 type="button"

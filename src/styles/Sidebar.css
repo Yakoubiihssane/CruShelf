@@ -1,0 +1,242 @@
+/* Overlay */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 37, 64, 0.5);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.sidebar-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Sidebar */
+.sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: 320px;
+  background-color: rgba(255, 255, 255, 0.95);
+  border-left: 1px solid rgba(10, 37, 64, 0.1);
+  box-shadow: -4px 0 20px rgba(10, 37, 64, 0.15);
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+/* Header */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(10, 37, 64, 0.1);
+  background: rgba(143, 211, 244, 0.1);
+}
+
+.sidebar-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0A2540;
+}
+
+.sidebar-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  background: rgba(10, 37, 64, 0.05);
+  border: none;
+  border-radius: 0.5rem;
+  color: #1F3A4D;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.sidebar-close:hover {
+  background: rgba(10, 37, 64, 0.1);
+  transform: scale(1.1);
+}
+
+/* Navigation */
+.sidebar-nav {
+  padding: 1rem 0;
+  overflow-y: auto;
+}
+
+.sidebar-section-title {
+  padding: 0.5rem 1.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #3A4F66;
+  opacity: 0.7;
+}
+
+/* Menu */
+.sidebar-menu {
+  list-style: none;
+}
+
+/* Menu item */
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1.5rem;
+  color: #0A2540;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.sidebar-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(135deg, #1F3A4D, #3A4F66);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sidebar-item:hover {
+  background: rgba(143, 211, 244, 0.15);
+  color: #1F3A4D;
+}
+
+.sidebar-item:hover::before {
+  opacity: 1;
+}
+
+.sidebar-item.active {
+  background: rgba(143, 211, 244, 0.2);
+  color: #1F3A4D;
+  font-weight: 600;
+}
+
+.sidebar-item.active::before {
+  opacity: 1;
+}
+
+/* Chevron pour sous-menu */
+.sidebar-chevron {
+  margin-left: auto;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-chevron.open {
+  transform: rotate(90deg);
+}
+
+/* Sous-menu */
+.sidebar-submenu {
+  list-style: none;
+  padding: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+}
+
+/* Augmente la hauteur pour les catégories (5 items) */
+.sidebar-submenu.open {
+  max-height: 500px;
+}
+
+.sidebar-subitem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem 0.75rem 3.5rem;
+  color: #2B2F33;
+  font-weight: 500;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.sidebar-subitem::before {
+  content: '';
+  position: absolute;
+  left: 2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3A4F66;
+  opacity: 0.3;
+  transition: all 0.3s ease;
+}
+
+.sidebar-subitem:hover {
+  background: rgba(143, 211, 244, 0.1);
+  color: #1F3A4D;
+}
+
+.sidebar-subitem:hover::before {
+  opacity: 1;
+  transform: translateY(-50%) scale(1.3);
+}
+
+.sidebar-subitem.active {
+  background: rgba(143, 211, 244, 0.15);
+  color: #1F3A4D;
+  font-weight: 600;
+}
+
+.sidebar-subitem.active::before {
+  opacity: 1;
+  background: #1F3A4D;
+}
+
+/* Footer */
+.sidebar-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid rgba(10, 37, 64, 0.1);
+  background: rgba(143, 211, 244, 0.05);
+}
+
+.sidebar-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.875rem;
+  background: linear-gradient(135deg, #E63946 0%, #C1121F 100%);
+  border: none;
+  border-radius: 0.75rem;
+  color: white;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.sidebar-logout:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(230, 57, 70, 0.4);
+}
+
+.sidebar-logout:active {
+  transform: translateY(0);
+}
