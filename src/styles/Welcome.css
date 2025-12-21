@@ -1,6 +1,6 @@
 .welcome-container {
     min-height: 100vh;
-    background: linear-gradient(to bottom right, #C4968F, #B08075, #A0716B);
+    background: linear-gradient(to bottom right, #8FD3F4, #6ABDE0, #4AA8CC);
 }
 
 /* Contenu principal */
@@ -21,17 +21,19 @@
 .welcome-icon {
     width: 3rem;
     height: 3rem;
+    color: #0A2540;
 }
 
 .welcome-title {
     font-size: 4rem;
     font-weight: 700;
-    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+    color: #0A2540;
+    filter: drop-shadow(0 4px 6px rgba(10, 37, 64, 0.3));
 }
 
 .welcome-subtitle {
     font-size: 1.5rem;
-    color: rgba(255, 245, 238, 0.9);
+    color: #1F3A4D;
     font-weight: 300;
     display: flex;
     align-items: center;
@@ -42,26 +44,26 @@
 /* Description */
 .welcome-description {
     backdrop-filter: blur(12px);
-    background-color: rgba(255, 245, 238, 0.1);
+    background-color: rgba(255, 255, 255, 0.7);
     border-radius: 1.5rem;
     padding: 2rem;
     max-width: 42rem;
     margin-top: 40px;
     margin-bottom: 30px;
-    border: 1px solid rgba(255, 245, 238, 0.2);
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 20px 25px -5px rgba(10, 37, 64, 0.15);
     transition: all 0.3s ease;
 }
 
 .welcome-description:hover {
     transform: scale(1.01);
-    background-color: rgba(255, 245, 238, 0.15);
+    background-color: rgba(255, 255, 255, 0.8);
 }
 
 .welcome-description p {
     font-size: 1.125rem;
     text-align: center;
-    color: rgba(255, 245, 238, 0.95);
+    color: #0A2540;
     line-height: 1.75;
 }
 
@@ -74,12 +76,12 @@
 
 .btn-register {
     padding: 1rem 2rem;
-    background: linear-gradient(to right, #8B6F66, #6F5550);
+    background: linear-gradient(to right, #1F3A4D, #2B2F33);
     border-radius: 9999px;
     font-weight: 600;
     font-size: 1.125rem;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    color: seashell;
+    box-shadow: 0 10px 15px -3px rgba(10, 37, 64, 0.2);
+    color: #FFFFFF;
     border: none;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -87,7 +89,7 @@
 
 .btn-register:hover {
     transform: scale(1.05);
-    box-shadow: 0 0 20px rgba(139, 111, 102, 0.5);
+    box-shadow: 0 0 20px rgba(31, 58, 77, 0.5);
 }
 
 .btn-register-content {
@@ -97,22 +99,21 @@
 
 .btn-login {
     padding: 1rem 2rem;
-    background-color: rgba(255, 245, 238, 0.1);
+    background-color: rgba(255, 255, 255, 0.6);
     backdrop-filter: blur(4px);
     border-radius: 9999px;
     font-weight: 600;
     font-size: 1.125rem;
-    border: 2px solid rgba(255, 245, 238, 0.3);
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    color: seashell;
+    border: 2px solid rgba(10, 37, 64, 0.3);
+    box-shadow: 0 10px 15px -3px rgba(10, 37, 64, 0.1);
+    color: #0A2540;
     cursor: pointer;
     transition: all 0.3s ease;
 }
 
 .btn-login:hover {
-    background-color: rgba(255, 245, 238, 0.2);
-    border-color: rgba(255, 245, 238, 0.5);
-    
+    background-color: rgba(255, 255, 255, 0.8);
+    border-color: rgba(10, 37, 64, 0.5);
 }
 
 /* Quotes */
@@ -142,7 +143,7 @@
 
 .quote-text {
     font-size: 1.5rem;
-    color: rgba(255, 245, 238, 0.9);
+    color: #0A2540;
     font-style: italic;
     margin-bottom: 0.75rem;
     font-weight: 300;
@@ -150,7 +151,7 @@
 
 .quote-author {
     font-size: 0.875rem;
-    color: rgba(255, 245, 238, 0.7);
+    color: #2B2F33;
     font-weight: 500;
 }
 
@@ -167,11 +168,12 @@
     border-radius: 9999px;
     transition: all 0.3s ease;
     border: none;
-    background-color: rgba(255, 245, 238, 0.3);
+    background-color: rgba(10, 37, 64, 0.3);
+    cursor: pointer;
 }
 
 .pagination-dot.active {
-    background-color: seashell;
+    background-color: #0A2540;
     width: 2rem;
 }
 
@@ -180,7 +182,7 @@
   margin-top: 30px;
   text-align: center;
   font-size: 0.875rem;
-  color: rgba(255, 245, 238, 0.6);
+  color: #2B2F33;
 }
 
 /* Responsive */
