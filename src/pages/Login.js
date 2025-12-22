@@ -4,6 +4,7 @@ import { LogIn, User, Lock, ArrowLeft, AlertCircle, Eye, EyeOff } from 'lucide-r
 import { loginUser } from '../utils/auth'
 import { setCurrentUser } from '../utils/storage'
 import './../styles/Login.css'
+import Snowfall from 'react-snowfall'
 
 export default function Login() {
     const navigate = useNavigate()
@@ -76,6 +77,7 @@ export default function Login() {
 
     return (
         <div className="login-container">
+            <Snowfall color='white' />
             {/* Formulaire */}
             <div className="login-card">
                 {/* Bouton retour */}

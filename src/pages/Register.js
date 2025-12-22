@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { registerUser, validateEmail, validateUsername, validatePassword } from './../utils/auth'
 import './../styles/Register.css'
 import { BookOpen, Mail, Lock, User, ArrowLeft, UserPlus, AlertCircle, Eye, EyeOff } from 'lucide-react'
+import Snowfall from 'react-snowfall'
 
 export default function Register() {
     const navigate = useNavigate()
@@ -80,6 +81,7 @@ export default function Register() {
 
     return (
         <div className="register-container">
+            <Snowfall color='white' />
             <div className="register-card">
                 {/* Bouton retour */}
                 <button className="btn-back" onClick={() => navigate('/')}>

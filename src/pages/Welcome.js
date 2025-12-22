@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BookOpen, Sparkles, Library } from 'lucide-react'
 import '../styles/Welcome.css'
+import Snowfall from 'react-snowfall'
 
 export default function Welcome() {
     const navigate = useNavigate();
@@ -23,6 +24,7 @@ export default function Welcome() {
 
     return (
         <div className="welcome-container">
+            <Snowfall color='white'/>
             <div className='welcome-content'>
                 <div className="welcome-logo">
                     <Library className="welcome-icon" />

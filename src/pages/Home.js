@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getCurrentUser, logout } from '../utils/storage'
+import { getCurrentUser, logout  } from '../utils/storage'
 import Navbar from '../components/layout/Navbar'
 import Sidebar from '../components/layout/Sidebar'
 import EmptyLibrary from '../components/library/EmptyLibrary'
 import '../styles/Home.css'
+import Snowfall from 'react-snowfall'
+import FileUpload from '../components/library/FileUpload'
 
 export default function Home() {
     const navigate = useNavigate()
@@ -35,13 +37,12 @@ export default function Home() {
         setCurrentView(view)
     }
 
-    const handleAddBook = () => {
-        alert('Fonctionnalité "Ajouter un livre" à venir !')
-        // On va coder ça plus tard
-    }
-
     if (!currentUser) {
         return <div>Chargement...</div>
+    }
+
+    const handleAddBook = () => {
+        setCurrentView('upload')
     }
 
     // Render différent selon la vue
@@ -50,10 +51,10 @@ export default function Home() {
         case 'books':
             // Pour l'instant, on affiche toujours l'empty state
             // Plus tard on vérifiera si l'utilisateur a des livres
-            return <EmptyLibrary type="books" onAddBook={handleAddBook} />
+            return <EmptyLibrary type="books" onAddBook={handleAddBook}/>
         
         case 'audiobooks':
-            return <EmptyLibrary type="audiobooks" onAddBook={handleAddBook} />
+            return <EmptyLibrary type="audiobooks" />
         
         case 'profile':
             return (
@@ -87,19 +88,22 @@ export default function Home() {
                 </div>
             )
         
+        case 'upload':
+            return <FileUpload />
+        
         default:
-            return <EmptyLibrary type="books" onAddBook={handleAddBook} />
+            return <EmptyLibrary type="books" />
         }
     }
 
+
     return (
         <div className="home-container">
+            <Snowfall color='white' />
             <Navbar 
-                username={currentUser.username} 
-                onMenuToggle={handleMenuToggle}
-                onNavigate={handleNavigate}
-                onClose={() => setIsMenuOpen(false)}
-            />
+    username={currentUser.username} 
+    onMenuToggle={handleMenuToggle}
+/>
             
             <Sidebar 
                 isOpen={isMenuOpen}
@@ -107,7 +111,7 @@ export default function Home() {
                 onNavigate={handleNavigate}
                 currentView={currentView}
             />
-            
+
             <div className="home-content">
                 {renderContent()}
             </div>
