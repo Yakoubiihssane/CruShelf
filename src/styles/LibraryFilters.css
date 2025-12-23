@@ -1,0 +1,227 @@
+/* ===== CONTENEUR PRINCIPAL ===== */
+.library-filters {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem 2rem;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(20px);
+    border-radius: 1rem;
+    border: 1px solid rgba(10, 37, 64, 0.1);
+    box-shadow: 0 4px 15px rgba(10, 37, 64, 0.1);
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+/* ===== GROUPES DE FILTRES ===== */
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.filter-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #0A2540;
+    white-space: nowrap;
+}
+
+/* ===== SELECT PERSONNALISÉ ===== */
+.filter-select {
+    padding: 0.625rem 2.5rem 0.625rem 1rem;
+    background: rgba(31, 58, 77, 0.05);
+    border: 2px solid rgba(10, 37, 64, 0.15);
+    border-radius: 0.625rem;
+    color: #0A2540;
+    font-size: 0.95rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%230A2540' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    min-width: 180px;
+}
+
+.filter-select:hover {
+    border-color: rgba(10, 37, 64, 0.3);
+    background-color: rgba(31, 58, 77, 0.08);
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: #1F3A4D;
+    background-color: rgba(31, 58, 77, 0.1);
+    box-shadow: 0 0 0 3px rgba(31, 58, 77, 0.1);
+}
+
+/* Options du select */
+.filter-select option {
+    padding: 0.5rem;
+    background: white;
+    color: #0A2540;
+}
+
+/* ===== BARRE DE RECHERCHE ===== */
+.search-box {
+    position: relative;
+    flex: 1;
+    min-width: 250px;
+    margin-left: auto;
+}
+
+.search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #3A4F66;
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 3rem;
+    background: rgba(31, 58, 77, 0.05);
+    border: 2px solid rgba(10, 37, 64, 0.15);
+    border-radius: 0.75rem;
+    color: #0A2540;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.3s ease;
+}
+
+.search-input::placeholder {
+    color: rgba(10, 37, 64, 0.4);
+}
+
+.search-input:hover {
+    border-color: rgba(10, 37, 64, 0.25);
+    background-color: rgba(31, 58, 77, 0.08);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #1F3A4D;
+    background-color: rgba(31, 58, 77, 0.1);
+    box-shadow: 0 0 0 3px rgba(31, 58, 77, 0.1);
+}
+
+.search-input:focus + .search-icon {
+    opacity: 1;
+    color: #1F3A4D;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes filter-appear {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.library-filters {
+    animation: filter-appear 0.4s ease-out;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+    .library-filters {
+        gap: 1rem;
+    }
+
+    .filter-select {
+        min-width: 160px;
+    }
+
+    .search-box {
+        min-width: 220px;
+    }
+}
+
+@media (max-width: 768px) {
+    .library-filters {
+        padding: 1.25rem 1.5rem;
+        gap: 1rem;
+    }
+
+    .filter-group {
+        flex: 1;
+        min-width: calc(50% - 0.5rem);
+    }
+
+    .filter-select {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .search-box {
+        flex: 1 1 100%;
+        margin-left: 0;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .library-filters {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem;
+    }
+
+    .filter-group {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+        min-width: 0;
+    }
+
+    .filter-label {
+        font-size: 0.875rem;
+    }
+
+    .filter-select,
+    .search-input {
+        font-size: 0.875rem;
+        width: 100%;
+    }
+
+    .filter-select {
+        min-width: 0;
+    }
+
+    .search-box {
+        margin-top: 0.5rem;
+    }
+}
+
+/* ===== ÉTATS VIDES ===== */
+.filter-select:disabled,
+.search-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ===== FOCUS VISIBLE POUR L'ACCESSIBILITÉ ===== */
+.filter-select:focus-visible,
+.search-input:focus-visible {
+    outline: 2px solid #1F3A4D;
+    outline-offset: 2px;
+}
+
+/* ===== HOVER SUR MOBILE (DÉSACTIVÉ) ===== */
+@media (hover: none) {
+    .filter-select:hover,
+    .search-input:hover {
+        border-color: rgba(10, 37, 64, 0.15);
+        background-color: rgba(31, 58, 77, 0.05);
+    }
+}

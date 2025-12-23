@@ -1,37 +1,93 @@
-import { getUserBooks } from '../../utils/storage'
-import BookCard from './BookCard'
+import { useState } from 'react';
+import { getUserBooks } from '../../utils/storage';
+import BookCard from './BookCard';
+import LibraryFilters from './LibraryFilters';
+import '../../styles/BookGrid.css';
 
-export default function BookGrid({ type, onBookClick }) {
-    // Récupérer tous les livres
+export default function BookGrid({ type, onBookClick, preFilteredBooks = null }) {
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [ratingFilter, setRatingFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Si des livres pré-filtrés sont fournis, les utiliser
+  let books = preFilteredBooks;
+  
+  // Sinon, récupérer et filtrer selon le type
+  if (!books) {
     const allBooks = getUserBooks();
     
-    // Filtrer selon le type
-    let books = [];
     if (type === 'audio') {
-        books = allBooks.filter(book => book.type === 'audio');
+      books = allBooks.filter(book => book.type === 'audio');
     } else {
-        // Pour les livres (pdf et epub)
-        books = allBooks.filter(book => book.type === 'pdf' || book.type === 'epub');
+      books = allBooks.filter(book => book.type === 'pdf' || book.type === 'epub');
     }
+  }
 
-    return (
-        <div className="book-grid-container">
-        <div className="book-grid-header">
-            <h2 className="book-grid-title">
-            {type === 'audio' ? 'Mes audiobooks' : 'Mes livres'}
-            <span className="book-count">({books.length})</span>
-            </h2>
-        </div>
+  // Appliquer les filtres supplémentaires
+  let filteredBooks = books;
 
+  // Filtre par statut
+  if (statusFilter !== 'all') {
+    filteredBooks = filteredBooks.filter(book => book.status === statusFilter);
+  }
+
+  // Filtre par note
+  if (ratingFilter !== 'all') {
+    filteredBooks = filteredBooks.filter(book => book.rating === ratingFilter);
+  }
+
+  // Filtre par recherche
+  if (searchQuery.trim() !== '') {
+    const query = searchQuery.toLowerCase();
+    filteredBooks = filteredBooks.filter(book => 
+      book.titre.toLowerCase().includes(query) || 
+      book.auteur.toLowerCase().includes(query)
+    );
+  }
+
+  return (
+    <div className="book-grid-container">
+      <div className="book-grid-header">
+        <h2 className="book-grid-title">
+          {type === 'audio' ? 'Mes audiobooks' : 'Livres'}
+          <span className="book-count">
+            ({filteredBooks.length}{filteredBooks.length !== books.length ? ` sur ${books.length}` : ''})
+          </span>
+        </h2>
+      </div>
+
+      {/* Filtres */}
+      <LibraryFilters 
+        statusFilter={statusFilter}
+        ratingFilter={ratingFilter}
+        searchQuery={searchQuery}
+        onStatusChange={setStatusFilter}
+        onRatingChange={setRatingFilter}
+        onSearchChange={setSearchQuery}
+      />
+
+      {/* Grille */}
+      {filteredBooks.length > 0 ? (
         <div className="book-grid">
-            {books.map(book => (
+          {filteredBooks.map(book => (
             <BookCard 
-                key={book.id} 
-                book={book} 
-                onClick={onBookClick}
+              key={book.id} 
+              book={book} 
+              onClick={onBookClick}
             />
-            ))}
+          ))}
         </div>
+      ) : (
+        <div style={{ 
+          textAlign: 'center', 
+          padding: '3rem', 
+          color: 'rgba(255, 245, 238, 0.6)' 
+        }}>
+          <p style={{ fontSize: '1.125rem' }}>
+            Aucun livre ne correspond à vos filtres
+          </p>
         </div>
-    )
+      )}
+    </div>
+  );
 }

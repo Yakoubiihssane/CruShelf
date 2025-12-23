@@ -133,3 +133,28 @@ export const updateBook = (bookId, updates) => {
 
   return { success: true, book: users[userIndex].library[bookIndex] }
 }
+
+// Faciliter le filtrage
+export const getBooksByFilter = (filterType, filterValue) => {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return [];
+
+  const allBooks = currentUser.library;
+
+  switch(filterType) {
+    case 'type':
+      return allBooks.filter(b => b.type === filterValue);
+    
+    case 'status':
+      return allBooks.filter(b => b.status === filterValue);
+    
+    case 'rating':
+      if (filterValue === 'bad') {
+        return allBooks.filter(b => b.rating === 'meh' || b.rating === 'no');
+      }
+      return allBooks.filter(b => b.rating === filterValue);
+    
+    default:
+      return allBooks;
+  }
+}

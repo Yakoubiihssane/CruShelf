@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Check, Save, Upload } from 'lucide-react'
 import { detecterType, lireEpub, lirePdf, lireAudio, convertirEnBase64, fetchOpenLibraryMetadata } from "../../utils/metadata"
-// import '../../styles/FileUpload.css'
+import '../../styles/FileUpload.css'
 import { addBookToLibrary } from "../../utils/storage"
 
 export default function FileUpload({ onBookAdded }) {

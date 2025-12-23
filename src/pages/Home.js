@@ -8,6 +8,7 @@ import '../styles/Home.css'
 import Snowfall from 'react-snowfall'
 import FileUpload from '../components/library/FileUpload'
 import BookGrid from '../components/library/BookGrid'
+import BookDetails from '../components/library/BookDetails'
 
 export default function Home() {
     const navigate = useNavigate()
@@ -15,6 +16,8 @@ export default function Home() {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [currentView, setCurrentView] = useState('books')
     const [refreshKey, setRefreshKey] = useState(0)
+    const [selectedBook, setSelectedBook] = useState(null);
+    const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
     const handleBookAdded = () => {
         // Rafraîchir l'utilisateur
@@ -57,22 +60,92 @@ export default function Home() {
         setCurrentView('upload')
     }
 
+    const handleBookClick = (book) => {
+        setSelectedBook(book)
+        setIsDetailsOpen(true)
+    }
+
+    const handleDetailsClose = () => {
+        setIsDetailsOpen(false)
+        setSelectedBook(null)
+    }
+
+    const handleBookUpdate = () => {
+        // Rafraîchir l'utilisateur
+        const user = getCurrentUser()
+        setCurrentUser(user)
+        setRefreshKey(prev => prev + 1)
+    }
+
     // Render différent selon la vue
     const renderContent = () => {
         switch (currentView) {
             case 'books':
-                const books = getUserBooks('pdf') || getUserBooks('epub')
-                return books && books.length > 0
-                    ? <BookGrid type={books} onBookClick={(book) => alert('Modal à venir : ' + book.titre)} />
+                const books = getUserBooks().filter(b => b.type === 'pdf' || b.type === 'epub')
+                return books.length > 0
+                    ? <BookGrid type='books' onBookClick={handleBookClick} />
                     : <EmptyLibrary type="books" onAddBook={handleAddBook}/>
             
             case 'audiobooks':
-                const audiobooks = getUserBooks('audio')
+                const audiobooks = getUserBooks().filter(b => b.type === 'audio')
                 return audiobooks && audiobooks.length > 0
-                    ? <BookGrid type='audio' onBookClick={(book) => alert('Modal à venir : ' + book.titre)} />
+                    ? <BookGrid type='audio' onBookClick={handleBookClick} />
                     : <EmptyLibrary type="audiobooks" onAddBook={handleAddBook}/>
             
-            
+            case 'favorites':
+    const favBooks = getUserBooks().filter(b => b.rating === 'heart');
+    return favBooks.length > 0
+        ? <BookGrid type='books' onBookClick={handleBookClick} />
+        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+
+case 'good':
+    const goodBooks = getUserBooks().filter(b => b.rating === 'good');
+    return goodBooks.length > 0
+        ? <BookGrid type='books' onBookClick={handleBookClick} />
+        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+
+case 'neutral':
+    const neutralBooks = getUserBooks().filter(b => b.rating === 'neutral');
+    return neutralBooks.length > 0
+        ? <BookGrid type='books' onBookClick={handleBookClick} />
+        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+
+case 'bad':
+    const badBooks = getUserBooks().filter(b => b.rating === 'meh');
+    return badBooks.length > 0
+        ? <BookGrid type='books' onBookClick={handleBookClick} />
+        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+
+case 'horrible':
+    const horribleBooks = getUserBooks().filter(b => b.rating === 'no');
+    return horribleBooks.length > 0
+        ? <BookGrid type='books' onBookClick={handleBookClick} />
+        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+
+case 'toread':
+    const toReadBooks = getUserBooks().filter(b => b.status === 'not_started');
+    return toReadBooks.length > 0
+        ? <BookGrid type='books' onBookClick={handleBookClick} />
+        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+
+case 'current':
+    const currentBooks = getUserBooks().filter(b => b.status === 'reading');
+    return currentBooks.length > 0
+        ? <BookGrid type='books' onBookClick={handleBookClick} />
+        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+
+case 'finished':
+    const finishedBooks = getUserBooks().filter(b => b.status === 'finished');
+    return finishedBooks.length > 0
+        ? <BookGrid type='books' onBookClick={handleBookClick} />
+        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+
+case 'stopped':
+    const stoppedBooks = getUserBooks().filter(b => b.status === 'abandoned');
+    return stoppedBooks.length > 0
+        ? <BookGrid type='books' onBookClick={handleBookClick} />
+        : <EmptyLibrary type="books" onAddBook={handleAddBook} />; 
+
             case 'profile':
                 return (
                     <div>
@@ -86,14 +159,6 @@ export default function Home() {
                     <div>
                         <h2>Paramètres</h2>
                         <p>Vue Paramètres à venir...</p>
-                    </div>
-                )
-            
-            case 'categories':
-                return (
-                    <div>
-                        <h2>Catégories</h2>
-                        <p>Vue Catégories à venir...</p>
                     </div>
                 )
             
@@ -131,6 +196,14 @@ export default function Home() {
             <div className="home-content">
                 {renderContent()}
             </div>
+            {selectedBook && (
+                <BookDetails 
+                    book={selectedBook}
+                    isOpen={isDetailsOpen}
+                    onClose={handleDetailsClose}
+                    onUpdate={handleBookUpdate}
+                />
+            )}
         </div>
     )
 }

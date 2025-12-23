@@ -1,4 +1,5 @@
 import { Book, Music } from 'lucide-react'
+import '../../styles/BookCard.css'
 
 export default function BookCard({ book, onClick }) {
     const statusLabels = {
