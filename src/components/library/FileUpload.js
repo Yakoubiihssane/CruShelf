@@ -1,20 +1,24 @@
 import { useState } from "react"
-import { Upload } from 'lucide-react'
+import { Check, Save, Upload } from 'lucide-react'
 import { detecterType, lireEpub, lirePdf, lireAudio, convertirEnBase64, fetchOpenLibraryMetadata } from "../../utils/metadata"
 // import '../../styles/FileUpload.css'
+import { addBookToLibrary } from "../../utils/storage"
 
-export default function FileUpload() {
+export default function FileUpload({ onBookAdded }) {
     const [infosFichier, setInfosFichier] = useState(null)
     const [erreur, setErreur] = useState(null)
     const [chargement, setChargement] = useState(false)
     const [titreUtilisateur, setTitreUtilisateur] = useState("")
     const [auteurUtilisateur, setAuteurUtilisateur] = useState("")
     const [recherche, setRecherche] = useState(false)
+    const [sauvegarde, setSauvegarde] = useState(false)
+    const [bookSaved, setBookSaved] = useState(false)
 
     // Lire le fichier
     function handleFiles(files) {
         setErreur(null)
         setChargement(true)
+        setBookSaved(false)
         
         const fichier = files[0]
         const type = detecterType(fichier)
@@ -91,6 +95,42 @@ export default function FileUpload() {
             })
     }
 
+    function handleSaveToLibrary() {
+        if (!infosFichier.titre || !infosFichier.auteur) {
+            setErreur("Veuillez chercher les métadonnées avant de sauvegarder.")
+            return
+        }
+
+        setSauvegarde(true)
+        setErreur(null)
+
+        const bookToSave = {
+            type: infosFichier.type,
+            titre: infosFichier.titre,
+            auteur: infosFichier.auteur,
+            editeur: infosFichier.editeur,
+            description: infosFichier.description,
+            nombreDePages: infosFichier.nombreDePages,
+            duree: infosFichier.duree,
+            couverture: infosFichier.couverture,
+            nomFichier: infosFichier.nomFichier
+        }
+
+        const result = addBookToLibrary(bookToSave)
+
+        if (result.success) {
+            setBookSaved(true)
+            setSauvegarde(false)
+            // Appeler le callback pour rafraîchir la bibliothèque
+            if (onBookAdded) {
+                onBookAdded()
+            }
+        } else {
+            setErreur(result.error || "Erreur lors de la sauvegarde");
+            setSauvegarde(false)
+        }
+    }
+
     return (
         <div className="file-upload-container">
             <div className="file-upload-left">
@@ -120,7 +160,7 @@ export default function FileUpload() {
                 {erreur && <p className="error-message">{erreur}</p>}
             </div>
 
-            {/* Colonne droite - Infos (scrollable) */}
+            {/* Infos */}
             <div className="file-upload-right">
                 {infosFichier && (
                     <div className="file-info">
@@ -151,7 +191,7 @@ export default function FileUpload() {
                             </button>
                         </div>
 
-                        {/* Affichage métadonnées enrichies */}
+                        {/* Affichage métadonnées */}
                         {infosFichier.titre && (
                             <div>
                                 <h4>Métadonnées</h4>
@@ -172,6 +212,37 @@ export default function FileUpload() {
                                 {infosFichier.description && (
                                     <p><strong>Description :</strong> {infosFichier.description}</p>
                                 )}
+
+                                {/* Note importante */}
+                                <div style={{
+                                    marginTop: "15px",
+                                    padding: "10px",
+                                    backgroundColor: "rgba(255, 215, 0, 0.1)",
+                                    border: "1px solid rgba(255, 215, 0, 0.3)",
+                                    borderRadius: "5px"
+                                }}>
+                                    <p style={{ color: "#FFD700", fontSize: "0.9rem", margin: 0 }}>
+                                        ⚠️ Note : Le fichier ne sera pas stocké. Tu devras le re-uploader pour le lire.
+                                    </p>
+                                </div>
+
+                                {/* Bouton de sauvegarde */}
+                            <button
+                                onClick={handleSaveToLibrary}
+                                disabled={sauvegarde || bookSaved}
+                            >
+                                {bookSaved ? (
+                                    <>
+                                        <Check size={20} />
+                                        Sauvegardé !
+                                    </>
+                                ) : (
+                                    <>
+                                        <Save size={20} />
+                                        {sauvegarde ? "Sauvegarde..." : "Sauvegarder dans ma bibliothèque"}
+                                    </>
+                                )}
+                            </button>
                             </div>
                         )}
                     </div>

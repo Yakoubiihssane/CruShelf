@@ -13,6 +13,17 @@ export default function Home() {
     const [currentUser, setCurrentUser] = useState(null)
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [currentView, setCurrentView] = useState('books')
+    const [refreshKey, setRefreshKey] = useState(0)
+
+    const handleBookAdded = () => {
+        // Rafraîchir l'utilisateur
+        const user = getCurrentUser()
+        setCurrentUser(user)
+        // Changer la clé pour forcer le re-render
+        setRefreshKey(prev => prev + 1)
+        // Retourner à la bibliothèque
+        setCurrentView('books')
+    }
 
     useEffect(() => {
         // Vérifier si l'utilisateur est connecté
@@ -49,8 +60,6 @@ export default function Home() {
     const renderContent = () => {
         switch (currentView) {
         case 'books':
-            // Pour l'instant, on affiche toujours l'empty state
-            // Plus tard on vérifiera si l'utilisateur a des livres
             return <EmptyLibrary type="books" onAddBook={handleAddBook}/>
         
         case 'audiobooks':
@@ -89,13 +98,12 @@ export default function Home() {
             )
         
         case 'upload':
-            return <FileUpload />
+            return <FileUpload onBookAdded={handleBookAdded}/>
         
         default:
             return <EmptyLibrary type="books" />
         }
     }
-
 
     return (
         <div className="home-container">

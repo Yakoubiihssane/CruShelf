@@ -40,3 +40,96 @@ export const setCurrentUser = (user) => {
 export const logout = () => {
     localStorage.removeItem(CURRENT_USER_KEY)
 }
+
+// Ajouter un livre
+export const addBookToLibrary = (book) => {
+  const curr_user = getCurrentUser()
+  if (!curr_user) return { success: false, error: 'Utilisateur non connecté' }
+
+  // Récupérer TOUS les utilisateurs
+  const users = getUsers()
+  
+  // Trouver l'index de l'utilisateur actuel
+  const userIndex = users.findIndex(u => u.id === curr_user.id)
+  
+  if (userIndex === -1) return { success: false, error: 'Utilisateur introuvable' }
+
+  // Créer le nouveau livre avec un ID unique
+  const newBook = {
+    id: 'book_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+    ...book,
+    addedAt: new Date().toISOString(),
+    status: 'not_started',
+    progress: 0,
+    rating: null,
+    notes: [],
+    lastReadAt: null
+  }
+
+  // Ajouter le livre à la bibliothèque de l'utilisateur
+  users[userIndex].library.push(newBook)
+
+  // Sauvegarder tous les utilisateurs
+  saveUsers(users)
+  
+  // Mettre à jour l'utilisateur connecté
+  setCurrentUser(users[userIndex])
+
+  return { success: true, book: newBook }
+}
+
+// Récupérer les livrers
+export const getUserBooks = (type) => {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return [];
+
+  return type
+    ? currentUser.library.filter(b => b.type === type)
+    : currentUser.library;
+}
+
+// Supprimer un livre
+export const deleteBook = (bookId) => {
+  const curr_user = getCurrentUser()
+  if (!curr_user) return { success: false, error: 'Utilisateur non connecté' }
+
+  const users = getUsers()
+  const userIndex = users.findIndex(u => u.id === curr_user.id)
+  
+  if (userIndex === -1) return { success: false, error: 'Utilisateur introuvable' }
+
+  // Retirer le livre
+  users[userIndex].library = users[userIndex].library.filter(book => book.id !== bookId)
+  
+  saveUsers(users)
+  setCurrentUser(users[userIndex])
+
+  return { success: true }
+}
+
+// Mettre à jour un livre
+export const updateBook = (bookId, updates) => {
+  const curr_user = getCurrentUser()
+  if (!curr_user) return { success: false, error: 'Utilisateur non connecté' }
+
+  const users = getUsers()
+  const userIndex = users.findIndex(u => u.id === curr_user.id)
+  
+  if (userIndex === -1) return { success: false, error: 'Utilisateur introuvable' }
+
+  // Trouver le livre
+  const bookIndex = users[userIndex].library.findIndex(book => book.id === bookId)
+  
+  if (bookIndex === -1) return { success: false, error: 'Livre introuvable' }
+
+  // Mettre à jour
+  users[userIndex].library[bookIndex] = {
+    ...users[userIndex].library[bookIndex],
+    ...updates
+  }
+  
+  saveUsers(users)
+  setCurrentUser(users[userIndex])
+
+  return { success: true, book: users[userIndex].library[bookIndex] }
+}
