@@ -2,6 +2,7 @@ import { Library, User, Menu } from 'lucide-react'
 import '../../styles/Navbar.css'
 
 export default function Navbar({ username, onMenuToggle, onNavigate }) {
+    // Fonction intermédiaire pour gérer la navigation
     const handleNavigation = (view) => {
         onNavigate(view)
     }

@@ -5,7 +5,7 @@ import '../styles/Welcome.css'
 import Snowfall from 'react-snowfall'
 
 export default function Welcome() {
-    const navigate = useNavigate();
+    const navigate = useNavigate()
     const [currentQuote, setCurrentQuote] = useState(0)
 
     const quotes = [
@@ -15,10 +15,13 @@ export default function Welcome() {
         { text: "Lire, c'est voyager sans bouger.", author: "Anonyme" }
     ]
 
+    // Effet qui change de citations toutes les 2 secondes
     useEffect(() => {
         const interval = setInterval(() => {
-        setCurrentQuote((prev) => (prev + 1) % quotes.length)
+            // Le modulo permet de revenir à la première citation à la fin
+            setCurrentQuote((prev) => (prev + 1) % quotes.length)
         }, 2000)
+        // Arrêter l'interval quand le composant disparaît
         return () => clearInterval(interval)
     }, [])
 
@@ -85,6 +88,7 @@ export default function Welcome() {
                         {quotes.map((_, index) => (
                             <button
                                 key={index}
+                                // Permet de sélectionner une citation manuellement
                                 onClick={() => setCurrentQuote(index)}
                                 className={`pagination-dot ${index === currentQuote ? 'active' : ''}`}
                                 aria-label={`Citation ${index + 1}`}

@@ -9,6 +9,7 @@ import Snowfall from 'react-snowfall'
 import FileUpload from '../components/library/FileUpload'
 import BookGrid from '../components/library/BookGrid'
 import BookDetails from '../components/library/BookDetails'
+import ProfileView from './../components/profile/ProfileView'
 
 export default function Home() {
     const navigate = useNavigate()
@@ -147,12 +148,7 @@ case 'stopped':
         : <EmptyLibrary type="books" onAddBook={handleAddBook} />; 
 
             case 'profile':
-                return (
-                    <div>
-                        <h2>Profile de {currentUser.username}</h2>
-                        <p>Vue Profile à venir...</p>
-                    </div>
-                )
+                return <ProfileView user={currentUser} />
             
             case 'settings':
                 return (

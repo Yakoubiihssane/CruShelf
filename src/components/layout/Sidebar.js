@@ -1,47 +1,23 @@
-import { useState } from 'react';
-import { 
-X, 
-  Library, 
-  Book, 
-  Headphones, 
-  User, 
-  Settings, 
-  Bell,
-  LogOut,
-  ChevronRight,
-  Heart,
-  Smile,
-  Meh,
-  Frown,
-  XCircle,
-  BookOpen,
-  PlayCircle,
-  CheckCircle,
-  StopCircle
-} from 'lucide-react';
-import '../../styles/Sidebar.css';
+import { useState } from 'react'
+import { X, Library, Book, Headphones, User, Settings, Bell, LogOut, ChevronRight, Heart, Smile, Meh, Frown, XCircle, BookOpen, PlayCircle, CheckCircle, StopCircle, Star } from 'lucide-react'
+import '../../styles/Sidebar.css'
 
 export default function Sidebar({ isOpen, onClose, onNavigate, currentView }) {
-  const [libraryOpen, setLibraryOpen] = useState(false);
-  const [ratingsOpen, setRatingsOpen] = useState(false);
-  const [statusOpen, setStatusOpen] = useState(false);
+  // États pour gérer l'ouverture/fermeture des sous-menus
+  const [libraryOpen, setLibraryOpen] = useState(false)
+  const [ratingsOpen, setRatingsOpen] = useState(false)
+  const [statusOpen, setStatusOpen] = useState(false)
 
+  // Fct pour fermer et naviguer dans la sidebar
   const handleNavigation = (view) => {
-    onNavigate(view);
-    onClose();
-  };
+    onNavigate(view)
+    onClose()
+  }
 
-  const toggleLibrary = () => {
-    setLibraryOpen(!libraryOpen);
-  };
-
-  const toggleRatings = () => {
-    setRatingsOpen(!ratingsOpen);
-  };
-
-  const toggleStatus = () => {
-    setStatusOpen(!statusOpen);
-  };
+  // Toggle des sous-menus
+  const toggleLibrary = () => setLibraryOpen(!libraryOpen)
+  const toggleRatings = () => setRatingsOpen(!ratingsOpen)
+  const toggleStatus = () => setStatusOpen(!statusOpen)
 
   return (
     <>
@@ -111,7 +87,7 @@ export default function Sidebar({ isOpen, onClose, onNavigate, currentView }) {
                 className={`sidebar-item ${ratingsOpen ? 'active' : ''}`}
                 onClick={toggleRatings}
               >
-                <Heart size={20} />
+                <Star size={20} />
                 <span>Mes notes</span>
                 <ChevronRight 
                   size={18} 
@@ -124,35 +100,35 @@ export default function Sidebar({ isOpen, onClose, onNavigate, currentView }) {
                   className={`sidebar-subitem ${currentView === 'favorites' ? 'active' : ''}`}
                   onClick={() => handleNavigation('favorites')}
                 >
-                  <span>❤️</span>
+                  <Heart size={18}/>
                   <span>Coup de cœur</span>
                 </li>
                 <li 
                   className={`sidebar-subitem ${currentView === 'good' ? 'active' : ''}`}
                   onClick={() => handleNavigation('good')}
                 >
-                  <span>🙂</span>
+                  <Smile size={18}/>
                   <span>Pas mal</span>
                 </li>
                 <li 
                   className={`sidebar-subitem ${currentView === 'neutral' ? 'active' : ''}`}
                   onClick={() => handleNavigation('neutral')}
                 >
-                  <span>😐</span>
+                  <Meh size={18}/>
                   <span>Neutre</span>
                 </li>
                 <li 
                   className={`sidebar-subitem ${currentView === 'bad' ? 'active' : ''}`}
                   onClick={() => handleNavigation('bad')}
                 >
-                  <span>😕</span>
+                  <Frown size={18}/>
                   <span>Pas trop</span>
                 </li>
                 <li 
                   className={`sidebar-subitem ${currentView === 'horrible' ? 'active' : ''}`}
                   onClick={() => handleNavigation('horrible')}
                 >
-                  <span>❌</span>
+                  <XCircle size={18}/>
                   <span>Big No</span>
                 </li>
               </ul>
@@ -253,5 +229,5 @@ export default function Sidebar({ isOpen, onClose, onNavigate, currentView }) {
         </div>
       </aside>
     </>
-  );
+  )
 }

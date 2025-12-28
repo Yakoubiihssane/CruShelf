@@ -1,0 +1,392 @@
+/* ===== CONTENEUR PRINCIPAL ===== */
+.profile-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    animation: fade-in 0.5s ease-out;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== HEADER DU PROFIL ===== */
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 2.5rem;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 1.5rem;
+    border: 1px solid rgba(10, 37, 64, 0.1);
+    box-shadow: 0 8px 32px rgba(10, 37, 64, 0.15);
+    margin-bottom: 2rem;
+}
+
+/* Avatar avec initiale */
+.profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1F3A4D 0%, #3A4F66 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 8px 25px rgba(31, 58, 77, 0.3);
+    border: 4px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Informations utilisateur */
+.profile-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.profile-username {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #0A2540;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+
+.profile-email {
+    font-size: 1.125rem;
+    color: #2B2F33;
+    opacity: 0.7;
+    margin: 0;
+}
+
+.profile-member-since {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    color: #3A4F66;
+    margin-top: 0.5rem;
+}
+
+/* ===== SECTION STATISTIQUES ===== */
+.stats-section {
+    margin-bottom: 2rem;
+}
+
+.stats-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #0A2540;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+/* Grid des statistiques */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+/* Carte de statistique */
+.stat-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 1.25rem;
+    padding: 2rem;
+    border: 1px solid rgba(10, 37, 64, 0.1);
+    box-shadow: 0 4px 20px rgba(10, 37, 64, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(10, 37, 64, 0.15);
+}
+
+.stat-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stat-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(31, 58, 77, 0.1) 0%, rgba(10, 37, 64, 0.05) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1F3A4D;
+}
+
+.stat-card-value {
+    font-size: 3rem;
+    font-weight: 800;
+    color: #0A2540;
+    line-height: 1;
+    margin: 0;
+    letter-spacing: -0.03em;
+}
+
+.stat-card-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #2B2F33;
+    opacity: 0.7;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* ===== SECTION DISTRIBUTION ===== */
+.distribution-section {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 1.25rem;
+    padding: 2rem;
+    border: 1px solid rgba(10, 37, 64, 0.1);
+    box-shadow: 0 4px 20px rgba(10, 37, 64, 0.1);
+}
+
+.distribution-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0A2540;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.01em;
+}
+
+/* Item de distribution */
+.distribution-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(10, 37, 64, 0.08);
+}
+
+.distribution-item:last-child {
+    border-bottom: none;
+}
+
+.distribution-emoji {
+    font-size: 1.75rem;
+    width: 40px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.distribution-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.distribution-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #0A2540;
+    margin: 0;
+}
+
+/* Barre de progression */
+.distribution-bar-container {
+    width: 100%;
+    height: 8px;
+    background: rgba(31, 58, 77, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.distribution-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #1F3A4D 0%, #3A4F66 100%);
+    border-radius: 999px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 10px rgba(31, 58, 77, 0.3);
+}
+
+.distribution-count {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #0A2540;
+    min-width: 40px;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes bar-fill {
+    from {
+        width: 0;
+    }
+}
+
+.distribution-bar {
+    animation: bar-fill 0.8s ease-out;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .profile-container {
+        padding: 1.5rem;
+    }
+
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 2rem;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        font-size: 2.5rem;
+    }
+
+    .profile-username {
+        font-size: 2rem;
+    }
+
+    .profile-email {
+        font-size: 1rem;
+    }
+
+    .profile-member-since {
+        justify-content: center;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .stat-card {
+        padding: 1.5rem;
+    }
+
+    .stat-card-value {
+        font-size: 2.5rem;
+    }
+
+    .stats-title {
+        font-size: 1.5rem;
+    }
+
+    .distribution-title {
+        font-size: 1.25rem;
+    }
+
+    .distribution-section {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .profile-container {
+        padding: 1rem;
+    }
+
+    .profile-header {
+        padding: 1.5rem;
+    }
+
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        font-size: 2rem;
+    }
+
+    .profile-username {
+        font-size: 1.75rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card-value {
+        font-size: 2rem;
+    }
+
+    .distribution-item {
+        gap: 0.75rem;
+    }
+
+    .distribution-emoji {
+        font-size: 1.5rem;
+        width: 35px;
+    }
+
+    .distribution-label {
+        font-size: 0.875rem;
+    }
+
+    .distribution-count {
+        font-size: 1rem;
+        min-width: 35px;
+    }
+}
+
+/* ===== ÉTATS VIDES ===== */
+.profile-container:empty::before {
+    content: 'Chargement du profil...';
+    display: block;
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #2B2F33;
+    opacity: 0.6;
+    font-size: 1.125rem;
+}
+
+/* ===== DARK MODE (OPTIONNEL) ===== */
+@media (prefers-color-scheme: dark) {
+    .profile-header,
+    .stat-card,
+    .distribution-section {
+        background: rgba(31, 58, 77, 0.2);
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .profile-username,
+    .profile-email,
+    .stats-title,
+    .stat-card-value,
+    .stat-card-label,
+    .distribution-title,
+    .distribution-label,
+    .distribution-count {
+        color: rgba(255, 255, 255, 0.95);
+    }
+
+    .profile-member-since {
+        color: rgba(255, 255, 255, 0.7);
+    }
+}
