@@ -11,6 +11,8 @@ import BookGrid from '../components/library/BookGrid'
 import BookDetails from '../components/library/BookDetails'
 import ProfileView from './../components/profile/ProfileView'
 import SettingsView from '../components/settings/SettingsView'
+import ToastContainer from '../components/ui/ToastContainer';
+import Reader from '../components/reader/Reader'
 
 export default function Home() {
     const navigate = useNavigate()
@@ -20,6 +22,8 @@ export default function Home() {
     const [refreshKey, setRefreshKey] = useState(0)
     const [selectedBook, setSelectedBook] = useState(null)
     const [isDetailsOpen, setIsDetailsOpen] = useState(false)
+    const [readerBook, setReaderBook] = useState(null)
+    const [isReaderOpen, setIsReaderOpen] = useState(false)
 
     const handleBookAdded = () => {
         // Rafraîchir l'utilisateur
@@ -77,6 +81,12 @@ export default function Home() {
         const user = getCurrentUser()
         setCurrentUser(user)
         setRefreshKey(prev => prev + 1)
+    }
+
+    const handleReadBook = (book) => {
+        setReaderBook(book);
+        setIsReaderOpen(true);
+        setIsDetailsOpen(false); 
     }
 
     // Render différent selon la vue
@@ -198,8 +208,22 @@ case 'stopped':
                     isOpen={isDetailsOpen}
                     onClose={handleDetailsClose}
                     onUpdate={handleBookUpdate}
+                    onRead={handleReadBook}
                 />
             )}
+
+            {isReaderOpen && readerBook && (
+                <Reader
+                    book={readerBook}
+                    onClose={() => {
+                        setIsReaderOpen(false)
+                        setReaderBook(null)
+                    }}
+                />
+            )}
+
+            {/* Toast notifications */}
+            <ToastContainer />
         </div>
     )
 }

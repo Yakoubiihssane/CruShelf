@@ -3,6 +3,9 @@ import { Check, Save, Upload } from 'lucide-react'
 import { detecterType, lireEpub, lirePdf, lireAudio, convertirEnBase64, fetchOpenLibraryMetadata } from "../../utils/metadata"
 import '../../styles/FileUpload.css'
 import { addBookToLibrary } from "../../utils/storage"
+import { saveFileToIndexedDB, fileToBlob } from '../../utils/indexedDB';
+import { getCurrentUser } from '../../utils/storage';
+import { showToast } from '../ui/ToastContainer'
 
 export default function FileUpload({ onBookAdded }) {
     const [infosFichier, setInfosFichier] = useState(null)
@@ -16,41 +19,40 @@ export default function FileUpload({ onBookAdded }) {
 
     // Lire le fichier
     function handleFiles(files) {
-        setErreur(null)
-        setChargement(true)
-        setBookSaved(false)
-        
-        const fichier = files[0]
-        const type = detecterType(fichier)
+    setErreur(null);
+    setChargement(true);
+    
+    const fichier = files[0];
+    const type = detecterType(fichier);
 
-        if (type === "inconnu") {
-            setErreur("Type de fichier non supporté ! (ePub, PDF, MP3, M4A uniquement)");
-            setChargement(false)
-            return
-        }
-
-        let lectureFichier
-        if (type === "epub") lectureFichier = lireEpub(fichier)
-        if (type === "pdf") lectureFichier = lirePdf(fichier)
-        if (type === "audio") lectureFichier = lireAudio(fichier)
-
-        lectureFichier
-            .then(infos => convertirEnBase64(fichier).then(base64 => ({ 
-                ...infos, 
-                base64, 
-                type,
-                nomFichier: fichier.name 
-            })))
-            .then(resultat => {
-                setInfosFichier(resultat) // On stocke tout dans l'état
-                setChargement(false)
-            })
-            .catch(err => {
-                console.error(err)
-                setErreur("Erreur lors de la lecture du fichier !")
-                setChargement(false)
-            })
+    if (type === "inconnu") {
+        setErreur("Type de fichier non supporté ! (ePub, PDF, MP3, M4A uniquement)");
+        setChargement(false);
+        return;
     }
+
+    let lectureFichier;
+    if (type === "epub") lectureFichier = lireEpub(fichier);
+    if (type === "pdf") lectureFichier = lirePdf(fichier);
+    if (type === "audio") lectureFichier = lireAudio(fichier);
+
+    lectureFichier
+        .then(infos => ({
+            ...infos, 
+            type,
+            nomFichier: fichier.name
+            // On ne stocke PAS le base64 ici
+        }))
+        .then(resultat => {
+            setInfosFichier(resultat);
+            setChargement(false);
+        })
+        .catch(err => {
+            console.error(err);
+            setErreur("Erreur lors de la lecture du fichier !");
+            setChargement(false);
+        });
+}
 
     // Drop and drag + input
     function handleDrop(e) {
@@ -95,41 +97,67 @@ export default function FileUpload({ onBookAdded }) {
             })
     }
 
-    function handleSaveToLibrary() {
-        if (!infosFichier.titre || !infosFichier.auteur) {
-            setErreur("Veuillez chercher les métadonnées avant de sauvegarder.")
-            return
-        }
+    async function handleSaveToLibrary() {
+    if (!infosFichier.titre || !infosFichier.auteur) {
+        setErreur("Veuillez chercher les métadonnées avant de sauvegarder.");
+        return;
+    }
 
-        setSauvegarde(true)
-        setErreur(null)
+    setSauvegarde(true);
+    setErreur(null);
 
-        const bookToSave = {
-            type: infosFichier.type,
-            titre: infosFichier.titre,
-            auteur: infosFichier.auteur,
-            editeur: infosFichier.editeur,
-            description: infosFichier.description,
-            nombreDePages: infosFichier.nombreDePages,
-            duree: infosFichier.duree,
-            couverture: infosFichier.couverture,
-            nomFichier: infosFichier.nomFichier
-        }
-
-        const result = addBookToLibrary(bookToSave)
+    try {
+        // 1. Ajouter le livre (métadonnées uniquement)
+        const bookData = {
+            ...infosFichier,
+            fileData: undefined // On ne stocke PAS le fichier dans localStorage
+        };
+        
+        const result = addBookToLibrary(bookData);
 
         if (result.success) {
-            setBookSaved(true)
-            setSauvegarde(false)
-            // Appeler le callback pour rafraîchir la bibliothèque
+            // 2. Sauvegarder le fichier dans IndexedDB
+            const currentUser = getCurrentUser();
+            
+            // Récupérer le fichier original depuis l'input
+            const fileInput = document.getElementById('fileInput');
+            const originalFile = fileInput.files[0];
+            
+            if (originalFile) {
+                const fileBlob = await fileToBlob(originalFile);
+                await saveFileToIndexedDB(
+                    result.bookId, 
+                    currentUser.id, 
+                    fileBlob,
+                    {
+                        type: infosFichier.type,
+                        filename: infosFichier.nomFichier
+                    }
+                );
+            }
+            
+            setBookSaved(true);
+            setSauvegarde(false);
+            
+            showToast('success', 'Livre ajouté !', `"${infosFichier.titre}" a été ajouté à ta bibliothèque`);
+            
             if (onBookAdded) {
-                onBookAdded()
+                setTimeout(() => {
+                    onBookAdded();
+                }, 1500);
             }
         } else {
             setErreur(result.error || "Erreur lors de la sauvegarde");
-            setSauvegarde(false)
+            setSauvegarde(false);
+            showToast('error', 'Erreur', result.error || 'Impossible d\'ajouter le livre');
         }
+    } catch (error) {
+        console.error('Erreur:', error);
+        setErreur("Erreur lors de la sauvegarde du fichier");
+        setSauvegarde(false);
+        showToast('error', 'Erreur', 'Impossible de sauvegarder le fichier');
     }
+}
 
     return (
         <div className="file-upload-container">
@@ -212,19 +240,6 @@ export default function FileUpload({ onBookAdded }) {
                                 {infosFichier.description && (
                                     <p><strong>Description :</strong> {infosFichier.description}</p>
                                 )}
-
-                                {/* Note importante */}
-                                <div style={{
-                                    marginTop: "15px",
-                                    padding: "10px",
-                                    backgroundColor: "rgba(255, 215, 0, 0.1)",
-                                    border: "1px solid rgba(255, 215, 0, 0.3)",
-                                    borderRadius: "5px"
-                                }}>
-                                    <p style={{ color: "#FFD700", fontSize: "0.9rem", margin: 0 }}>
-                                        ⚠️ Note : Le fichier ne sera pas stocké. Tu devras le re-uploader pour le lire.
-                                    </p>
-                                </div>
 
                                 {/* Bouton de sauvegarde */}
                             <button

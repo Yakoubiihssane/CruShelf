@@ -41,41 +41,51 @@ export const logout = () => {
     localStorage.removeItem(CURRENT_USER_KEY)
 }
 
-// Ajouter un livre
+// Ajouter un livre à la bibliothèque de l'utilisateur
 export const addBookToLibrary = (book) => {
-  // Vérifier si un utilisateur est connecté
-  const curr_user = getCurrentUser()
-  if (!curr_user) return { success: false, error: 'Utilisateur non connecté' }
+  const currentUser = getCurrentUser();
+  if (!currentUser) return { success: false, error: 'Utilisateur non connecté' };
 
-  // Récupérer tous les utilisateurs
-  const users = getUsers()
+  const users = getUsers();
+  const userIndex = users.findIndex(u => u.id === currentUser.id);
   
-  // Trouver l'index de l'utilisateur actuel
-  const userIndex = users.findIndex(u => u.id === curr_user.id)
-  
-  // Créer le nouveau livre avec un ID unique
+  if (userIndex === -1) return { success: false, error: 'Utilisateur introuvable' };
+
+  // Générer un ID unique pour le livre
+  const bookId = 'book_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+
+  // Créer l'objet livre SANS le fichier (sera dans IndexedDB)
   const newBook = {
-    id: 'book_' + Date.now(),
-    ...book, // Données du livre reçues en paramètre
+    id: bookId,
+    type: book.type,
+    titre: book.titre,
+    auteur: book.auteur,
+    editeur: book.editeur || '',
+    description: book.description || '',
+    couverture: book.couverture || null,
+    nombreDePages: book.nombreDePages || null,
+    duree: book.duree || null,
+    nomFichier: book.nomFichier,
     addedAt: new Date().toISOString(),
     status: 'not_started',
     progress: 0,
     rating: null,
     notes: [],
     lastReadAt: null
-  }
+    // PAS de fileData ici !
+  };
 
-  // Ajouter le livre à la bibliothèque de l'utilisateur
-  users[userIndex].library.push(newBook)
-
-  // Sauvegarder tous les utilisateurs
-  saveUsers(users)
+  // Ajouter le livre à la bibliothèque
+  users[userIndex].library.push(newBook);
   
-  // Mettre à jour l'utilisateur connecté
-  setCurrentUser(users[userIndex])
+  // Sauvegarder
+  saveUsers(users);
+  
+  // Mettre à jour l'utilisateur courant
+  setCurrentUser(users[userIndex]);
 
-  return { success: true, book: newBook }
-}
+  return { success: true, book: newBook, bookId };
+};
 
 // Récupérer les livres
 export const getUserBooks = (type) => {

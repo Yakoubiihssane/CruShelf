@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { updateBook, deleteBook } from '../../utils/storage';
 import '../../styles/BookDetails.css'
-export default function BookDetails({ book, isOpen, onClose, onUpdate }) {
+export default function BookDetails({ book, isOpen, onClose, onUpdate, onRead }) {
     const [status, setStatus] = useState(book.status);
     const [rating, setRating] = useState(book.rating);
 
@@ -60,9 +60,10 @@ export default function BookDetails({ book, isOpen, onClose, onUpdate }) {
     };
 
     const handleRead = () => {
-        alert('Lecteur à venir !');
-        // TODO: Ouvrir le lecteur
-    };
+        if (onRead) {
+            onRead(book);
+        }
+    }
 
     return (
         <div className="modal-overlay" onClick={onClose}>
