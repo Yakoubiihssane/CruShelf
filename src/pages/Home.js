@@ -10,6 +10,7 @@ import FileUpload from '../components/library/FileUpload'
 import BookGrid from '../components/library/BookGrid'
 import BookDetails from '../components/library/BookDetails'
 import ProfileView from './../components/profile/ProfileView'
+import SettingsView from '../components/settings/SettingsView'
 
 export default function Home() {
     const navigate = useNavigate()
@@ -17,8 +18,8 @@ export default function Home() {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [currentView, setCurrentView] = useState('books')
     const [refreshKey, setRefreshKey] = useState(0)
-    const [selectedBook, setSelectedBook] = useState(null);
-    const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+    const [selectedBook, setSelectedBook] = useState(null)
+    const [isDetailsOpen, setIsDetailsOpen] = useState(false)
 
     const handleBookAdded = () => {
         // Rafraîchir l'utilisateur
@@ -151,12 +152,11 @@ case 'stopped':
                 return <ProfileView user={currentUser} />
             
             case 'settings':
-                return (
-                    <div>
-                        <h2>Paramètres</h2>
-                        <p>Vue Paramètres à venir...</p>
-                    </div>
-                )
+                return <SettingsView 
+        user={currentUser} 
+        onUpdate={handleBookUpdate}
+        onLogout={() => navigate('/')}
+    />;
             
             case 'news':
                 return (
