@@ -13,6 +13,7 @@ import ProfileView from './../components/profile/ProfileView'
 import SettingsView from '../components/settings/SettingsView'
 import ToastContainer from '../components/ui/ToastContainer';
 import Reader from '../components/reader/Reader'
+import NewsView from '../components/news/NewsView'
 
 export default function Home() {
     const navigate = useNavigate()
@@ -169,12 +170,7 @@ case 'stopped':
     />;
             
             case 'news':
-                return (
-                    <div>
-                        <h2>Quoi de nouveau ?</h2>
-                        <p>Vue Nouveautés à venir...</p>
-                    </div>
-                )
+                return <NewsView />
             
             case 'upload':
                 return <FileUpload onBookAdded={handleBookAdded}/>
