@@ -94,22 +94,22 @@ export default function Home() {
     const renderContent = () => {
         switch (currentView) {
             case 'books':
-                const books = getUserBooks().filter(b => b.type === 'pdf' || b.type === 'epub')
+                const books = getUserBooks().filter(b => b.type === 'pdf' || b.type === 'epub');
                 return books.length > 0
-                    ? <BookGrid type='books' onBookClick={handleBookClick} />
-                    : <EmptyLibrary type="books" onAddBook={handleAddBook}/>
-            
+                    ? <BookGrid type='books' onBookClick={handleBookClick} onAddBook={handleAddBook} />
+                    : <EmptyLibrary type="books" onAddBook={handleAddBook}/>;
+
             case 'audiobooks':
-                const audiobooks = getUserBooks().filter(b => b.type === 'audio')
+                const audiobooks = getUserBooks().filter(b => b.type === 'audio');
                 return audiobooks && audiobooks.length > 0
-                    ? <BookGrid type='audio' onBookClick={handleBookClick} />
-                    : <EmptyLibrary type="audiobooks" onAddBook={handleAddBook}/>
+                    ? <BookGrid type='audio' onBookClick={handleBookClick} onAddBook={handleAddBook} />
+                    : <EmptyLibrary type="audiobooks" onAddBook={handleAddBook}/>;
             
             case 'favorites':
-    const favBooks = getUserBooks().filter(b => b.rating === 'heart');
-    return favBooks.length > 0
-        ? <BookGrid type='books' onBookClick={handleBookClick} />
-        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+                const favBooks = getUserBooks().filter(b => b.rating === 'heart');
+                return favBooks.length > 0
+                    ? <BookGrid type='books' onBookClick={handleBookClick} />
+                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
 
 case 'good':
     const goodBooks = getUserBooks().filter(b => b.rating === 'good');

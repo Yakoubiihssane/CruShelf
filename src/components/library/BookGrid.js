@@ -3,8 +3,9 @@ import { getUserBooks } from '../../utils/storage';
 import BookCard from './BookCard';
 import LibraryFilters from './LibraryFilters';
 import '../../styles/BookGrid.css';
+import { Plus } from 'lucide-react';
 
-export default function BookGrid({ type, onBookClick, preFilteredBooks = null }) {
+export default function BookGrid({ type, onBookClick, preFilteredBooks = null, onAddBook }) {
   const [statusFilter, setStatusFilter] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -54,6 +55,17 @@ export default function BookGrid({ type, onBookClick, preFilteredBooks = null })
             ({filteredBooks.length}{filteredBooks.length !== books.length ? ` sur ${books.length}` : ''})
           </span>
         </h2>
+
+        {/* Bouton Ajouter */}
+        {onAddBook && (
+          <button 
+            className="btn-add-book-grid"
+            onClick={onAddBook}
+          >
+            <Plus size={20} />
+            Ajouter
+          </button>
+        )}
       </div>
 
       {/* Filtres */}

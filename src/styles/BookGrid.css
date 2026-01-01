@@ -30,3 +30,41 @@
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: 2rem;
 }
+
+/* Bouton Ajouter */
+.btn-add-book-grid {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    padding: 0.6rem 1.1rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+
+    color: #ffffff;
+    background: #0A2540;
+    border: none;
+    border-radius: 10px;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Hover */
+.btn-add-book-grid:hover {
+    background: #163A5F;
+    transform: translateY(-1px);
+}
+
+/* Click */
+.btn-add-book-grid:active {
+    transform: translateY(0);
+}
+
+/* Header layout (titre + bouton sur la même ligne) */
+.book-grid-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
