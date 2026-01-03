@@ -1,25 +1,25 @@
-import { useState } from 'react';
-import Toast from './Toast';
+import { useState } from 'react'
+import Toast from './Toast'
 
-let toastId = 0;
-let addToastCallback = null;
+let toastId = 0
+let addToastCallback = null
 
 export const showToast = (type, title, message) => {
   if (addToastCallback) {
-    addToastCallback({ id: toastId++, type, title, message });
+    addToastCallback({ id: toastId++, type, title, message })
   }
-};
+}
 
 export default function ToastContainer() {
-  const [toasts, setToasts] = useState([]);
+  const [toasts, setToasts] = useState([])
 
   addToastCallback = (toast) => {
-    setToasts(prev => [...prev, toast]);
-  };
+    setToasts(prev => [...prev, toast])
+  }
 
   const removeToast = (id) => {
-    setToasts(prev => prev.filter(t => t.id !== id));
-  };
+    setToasts(prev => prev.filter(t => t.id !== id))
+  }
 
   return (
     <div className="toast-container">
@@ -33,5 +33,5 @@ export default function ToastContainer() {
         />
       ))}
     </div>
-  );
+  )
 }

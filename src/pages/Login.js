@@ -9,90 +9,73 @@ import Snowfall from 'react-snowfall'
 export default function Login() {
     const navigate = useNavigate()
     
-    const [formData, setFormData] = useState({
-        username: '',
-        password: ''
-    })
-    
+    const [formData, setFormData] = useState({ username: '', password: '' })
     const [errors, setErrors] = useState({})
-
     const [showPassword, setShowPassword] = useState(false)
 
     // Gérer les changements dans les inputs
     const handleChange = (e) => {
         const { name, value } = e.target
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }))
+        setFormData(prev => ({ ...prev, [name]: value }))
 
-        // Effacer l'erreur quand l'utilisateur tape
         if (errors[name]) {
-            setErrors(prev => ({
-                ...prev,
-                [name]: ''
-            }))
+            setErrors(prev => ({ ...prev, [name]: '' }))
         }
     }
 
     // Valider le formulaire
     const validateForm = () => {
         const newErrors = {}
-
-        if (!formData.username.trim()) {
-            newErrors.username = 'Le nom d\'utilisateur est requis'
-        }
-
-        if (!formData.password) {
-            newErrors.password = 'Le mot de passe est requis'
-        }
-
+        if (!formData.username.trim()) newErrors.username = 'Le nom d\'utilisateur est requis'
+        if (!formData.password) newErrors.password = 'Le mot de passe est requis'
         return newErrors
     }
 
     // Soumettre le formulaire
     const handleSubmit = (e) => {
-        e.preventDefault()
-        
+        e.preventDefault() // Empêcher le rechargement de la page
+        console.log('Tentative de connexion', formData)
+
         const newErrors = validateForm()
-        
         if (Object.keys(newErrors).length > 0) {
+            console.warn('Erreurs de validation', newErrors)
             setErrors(newErrors)
             return
         }
 
         // Connexion
-        const result = loginUser(formData.username, formData.password)
-
-        if (result.success) {
-            // Sauvegarder l'utilisateur connecté
-            setCurrentUser(result.user)
-            // Rediriger vers Home
-            navigate('/home')
-        } else {
-            // Erreur
-            setErrors({ submit: result.error })
+        try {
+            const result = loginUser(formData.username, formData.password)
+            if (result.success) {
+                console.log('Connexion réussie pour', formData.username)
+                setCurrentUser(result.user)
+                navigate('/home')
+            } else {
+                console.error('Erreur connexion:', result.error)
+                setErrors({ submit: result.error })
+            }
+        } catch(err) {
+            console.error('Exception loginUser:', err)
+            setErrors({ submit: 'Erreur inattendue, réessayez plus tard' })
         }
     }
 
     return (
         <div className="login-container">
             <Snowfall color='white' />
-            {/* Formulaire */}
+
             <div className="login-card">
-                {/* Bouton retour */}
                 <button onClick={() => navigate('/')} className="btn-back">
-                    <ArrowLeft size={18} />
-                    Retour
+                    <ArrowLeft size={18} /> Retour
                 </button>
+
                 <div className="login-header">
                     <LogIn size={48} className="login-icon" />
                     <h1 className="login-title">Bon retour !</h1>
-                    <p className="login-subtitle">
-                        Reconnecte-toi à ta bibliothèque
-                    </p>
+                    <p className="login-subtitle">Reconnecte-toi à ta bibliothèque</p>
                 </div>
 
+                {/* Formulaire */}
                 <form onSubmit={handleSubmit} className="login-form">
                     {/* Username */}
                     <div className="form-group">
@@ -108,10 +91,9 @@ export default function Login() {
                             />
                         </div>
                         {errors.username && (
-                        <span className="form-error">
-                            <AlertCircle size={16} />
-                            {errors.username}
-                        </span>
+                            <span className="form-error">
+                                <AlertCircle size={16} /> {errors.username}
+                            </span>
                         )}
                     </div>
 
@@ -136,24 +118,27 @@ export default function Login() {
                             </button>
                         </div>
                         {errors.password && (
-                        <span className="form-error">
-                            <AlertCircle size={16} />
-                            {errors.password}
-                        </span>
+                            <span className="form-error">
+                                <AlertCircle size={16} /> {errors.password}
+                            </span>
                         )}
                     </div>
 
                     {/* Bouton submit */}
-                    <button type="submit" className="btn-submit">
-                        Se connecter
-                    </button>
+                    <button type="submit" className="btn-submit">Se connecter</button>
+
+                    {/* Erreur de connexion */}
+                    {errors.submit && (
+                        <span className="form-error">
+                            <AlertCircle size={16} /> {errors.submit}
+                        </span>
+                    )}
                 </form>
 
-                {/* Footer */}
                 <p className="login-footer">
                     Pas encore de compte ? <span className="login-link" onClick={() => navigate('/register')}>S'inscrire</span>
                 </p>
-        </div>
+            </div>
         </div>
     )
 }

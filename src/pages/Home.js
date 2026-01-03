@@ -17,17 +17,30 @@ import NewsView from '../components/news/NewsView'
 
 export default function Home() {
     const navigate = useNavigate()
-    const [currentUser, setCurrentUser] = useState(null)
+    const [currentUser, setCurrentUser] = useState(getCurrentUser())
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [currentView, setCurrentView] = useState('books')
-    const [refreshKey, setRefreshKey] = useState(0)
+    const [refreshKey, setRefreshKey] = useState(0) // Forcer le re-redering de la page
     const [selectedBook, setSelectedBook] = useState(null)
     const [isDetailsOpen, setIsDetailsOpen] = useState(false)
     const [readerBook, setReaderBook] = useState(null)
     const [isReaderOpen, setIsReaderOpen] = useState(false)
 
+    useEffect(() => {
+        // Vérifier si l'utilisateur est connecté
+        const user = getCurrentUser()
+        if (!user) {
+            console.warn('Aucun utilisateur connecté, redirection vers login')
+            navigate('/login')
+            return
+        }
+        console.log('Utilisateur connecté:', user.username)
+        setCurrentUser(user)
+    }, [])
+
+    // Rafraichir la page quand un livre est ajouter depuis FileUpload
     const handleBookAdded = () => {
-        // Rafraîchir l'utilisateur
+        // Récupérer l'utilisateur à jour
         const user = getCurrentUser()
         setCurrentUser(user)
         // Changer la clé pour forcer le re-render
@@ -36,38 +49,30 @@ export default function Home() {
         setCurrentView('books')
     }
 
-    useEffect(() => {
-        // Vérifier si l'utilisateur est connecté
-        const user = getCurrentUser()
-        if (!user) {
-            navigate('/login')
-            return
-        }
-        setCurrentUser(user)
-    }, [navigate])
-
+    // Menu
     const handleMenuToggle = () => {
         setIsMenuOpen(!isMenuOpen)
     }
 
+    // Change la vue ou déconnecte l’utilisateur
     const handleNavigate = (view) => {
         if (view === 'logout') {
+            console.log('Déconnexion de', currentUser?.username)
             logout()
             navigate('/')
             return
         }
+        console.log('Navigation vers la vue:', view)
         setCurrentView(view)
     }
 
-    if (!currentUser) {
-        return <div>Chargement...</div>
-    }
-
+    // Actions sur les livres
     const handleAddBook = () => {
-        setCurrentView('upload')
+        setCurrentView('upload') // Afficher le formulaire d'ajout
     }
 
     const handleBookClick = (book) => {
+        console.log('Livre sélectionné:', book.titre)
         setSelectedBook(book)
         setIsDetailsOpen(true)
     }
@@ -85,25 +90,26 @@ export default function Home() {
     }
 
     const handleReadBook = (book) => {
-        setReaderBook(book);
-        setIsReaderOpen(true);
-        setIsDetailsOpen(false); 
+        console.log('Lecture du livre:', book.titre)
+        setReaderBook(book)
+        setIsReaderOpen(true)
+        setIsDetailsOpen(false) 
     }
 
-    // Render différent selon la vue
+    // Rendu conditionnel selon la vue
     const renderContent = () => {
         switch (currentView) {
             case 'books':
                 const books = getUserBooks().filter(b => b.type === 'pdf' || b.type === 'epub');
                 return books.length > 0
                     ? <BookGrid type='books' onBookClick={handleBookClick} onAddBook={handleAddBook} />
-                    : <EmptyLibrary type="books" onAddBook={handleAddBook}/>;
+                    : <EmptyLibrary type="books" onAddBook={handleAddBook}/>
 
             case 'audiobooks':
                 const audiobooks = getUserBooks().filter(b => b.type === 'audio');
                 return audiobooks && audiobooks.length > 0
                     ? <BookGrid type='audio' onBookClick={handleBookClick} onAddBook={handleAddBook} />
-                    : <EmptyLibrary type="audiobooks" onAddBook={handleAddBook}/>;
+                    : <EmptyLibrary type="audiobooks" onAddBook={handleAddBook}/>
             
             case 'favorites':
                 const favBooks = getUserBooks().filter(b => b.rating === 'heart');
@@ -111,63 +117,63 @@ export default function Home() {
                     ? <BookGrid type='books' onBookClick={handleBookClick} />
                     : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
 
-case 'good':
-    const goodBooks = getUserBooks().filter(b => b.rating === 'good');
-    return goodBooks.length > 0
-        ? <BookGrid type='books' onBookClick={handleBookClick} />
-        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+            case 'good':
+                const goodBooks = getUserBooks().filter(b => b.rating === 'good');
+                return goodBooks.length > 0
+                    ? <BookGrid type='books' onBookClick={handleBookClick} />
+                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
 
-case 'neutral':
-    const neutralBooks = getUserBooks().filter(b => b.rating === 'neutral');
-    return neutralBooks.length > 0
-        ? <BookGrid type='books' onBookClick={handleBookClick} />
-        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+            case 'neutral':
+                const neutralBooks = getUserBooks().filter(b => b.rating === 'neutral');
+                return neutralBooks.length > 0
+                    ? <BookGrid type='books' onBookClick={handleBookClick} />
+                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
 
-case 'bad':
-    const badBooks = getUserBooks().filter(b => b.rating === 'meh');
-    return badBooks.length > 0
-        ? <BookGrid type='books' onBookClick={handleBookClick} />
-        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+            case 'bad':
+                const badBooks = getUserBooks().filter(b => b.rating === 'meh');
+                return badBooks.length > 0
+                    ? <BookGrid type='books' onBookClick={handleBookClick} />
+                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
 
-case 'horrible':
-    const horribleBooks = getUserBooks().filter(b => b.rating === 'no');
-    return horribleBooks.length > 0
-        ? <BookGrid type='books' onBookClick={handleBookClick} />
-        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+            case 'horrible':
+                const horribleBooks = getUserBooks().filter(b => b.rating === 'no');
+                return horribleBooks.length > 0
+                    ? <BookGrid type='books' onBookClick={handleBookClick} />
+                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
 
-case 'toread':
-    const toReadBooks = getUserBooks().filter(b => b.status === 'not_started');
-    return toReadBooks.length > 0
-        ? <BookGrid type='books' onBookClick={handleBookClick} />
-        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+            case 'toread':
+                const toReadBooks = getUserBooks().filter(b => b.status === 'not_started');
+                return toReadBooks.length > 0
+                    ? <BookGrid type='books' onBookClick={handleBookClick} />
+                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
 
-case 'current':
-    const currentBooks = getUserBooks().filter(b => b.status === 'reading');
-    return currentBooks.length > 0
-        ? <BookGrid type='books' onBookClick={handleBookClick} />
-        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+            case 'current':
+                const currentBooks = getUserBooks().filter(b => b.status === 'reading');
+                return currentBooks.length > 0
+                    ? <BookGrid type='books' onBookClick={handleBookClick} />
+                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
 
-case 'finished':
-    const finishedBooks = getUserBooks().filter(b => b.status === 'finished');
-    return finishedBooks.length > 0
-        ? <BookGrid type='books' onBookClick={handleBookClick} />
-        : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
+            case 'finished':
+                const finishedBooks = getUserBooks().filter(b => b.status === 'finished');
+                return finishedBooks.length > 0
+                    ? <BookGrid type='books' onBookClick={handleBookClick} />
+                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />;
 
-case 'stopped':
-    const stoppedBooks = getUserBooks().filter(b => b.status === 'abandoned');
-    return stoppedBooks.length > 0
-        ? <BookGrid type='books' onBookClick={handleBookClick} />
-        : <EmptyLibrary type="books" onAddBook={handleAddBook} />; 
+            case 'stopped':
+                const stoppedBooks = getUserBooks().filter(b => b.status === 'abandoned');
+                return stoppedBooks.length > 0
+                    ? <BookGrid type='books' onBookClick={handleBookClick} />
+                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />; 
 
             case 'profile':
-                return <ProfileView user={currentUser} />
+                return <ProfileView user={currentUser} onUpdate={handleBookUpdate}/>
             
             case 'settings':
                 return <SettingsView 
-        user={currentUser} 
-        onUpdate={handleBookUpdate}
-        onLogout={() => navigate('/')}
-    />;
+                user={currentUser} 
+                onUpdate={handleBookUpdate}
+                onLogout={() => navigate('/')}
+            />
             
             case 'news':
                 return <NewsView />
@@ -186,6 +192,7 @@ case 'stopped':
             <Navbar 
                 username={currentUser.username} 
                 onMenuToggle={handleMenuToggle}
+                onNavigate={handleNavigate}
             />
             
             <Sidebar 
@@ -198,6 +205,7 @@ case 'stopped':
             <div className="home-content">
                 {renderContent()}
             </div>
+
             {selectedBook && (
                 <BookDetails 
                     book={selectedBook}

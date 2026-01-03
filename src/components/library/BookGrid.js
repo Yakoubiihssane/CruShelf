@@ -1,49 +1,55 @@
-import { useState } from 'react';
-import { getUserBooks } from '../../utils/storage';
-import BookCard from './BookCard';
-import LibraryFilters from './LibraryFilters';
-import '../../styles/BookGrid.css';
-import { Plus } from 'lucide-react';
+import { useState } from 'react'
+import { getUserBooks } from '../../utils/storage'
+import BookCard from './BookCard'
+import LibraryFilters from './LibraryFilters'
+import '../../styles/BookGrid.css'
+import { Plus } from 'lucide-react'
 
 export default function BookGrid({ type, onBookClick, preFilteredBooks = null, onAddBook }) {
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [ratingFilter, setRatingFilter] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [ratingFilter, setRatingFilter] = useState('all')
+  const [searchQuery, setSearchQuery] = useState('')
 
   // Si des livres pré-filtrés sont fournis, les utiliser
-  let books = preFilteredBooks;
+  let books = preFilteredBooks
   
   // Sinon, récupérer et filtrer selon le type
   if (!books) {
-    const allBooks = getUserBooks();
+    const allBooks = getUserBooks()
+    console.log('Tous les livres récupérés :', allBooks)
     
     if (type === 'audio') {
-      books = allBooks.filter(book => book.type === 'audio');
+      books = allBooks.filter(book => book.type === 'audio')
+      console.log('Audiobooks filtrés :', books)
     } else {
-      books = allBooks.filter(book => book.type === 'pdf' || book.type === 'epub');
+      books = allBooks.filter(book => book.type === 'pdf' || book.type === 'epub')
+      console.log('Livres PDF/EPUB filtrés :', books)
     }
   }
 
   // Appliquer les filtres supplémentaires
-  let filteredBooks = books;
+  let filteredBooks = books
 
   // Filtre par statut
   if (statusFilter !== 'all') {
-    filteredBooks = filteredBooks.filter(book => book.status === statusFilter);
+    filteredBooks = filteredBooks.filter(book => book.status === statusFilter)
+    console.log(`Filtre statut = ${statusFilter}`, filteredBooks)
   }
 
   // Filtre par note
   if (ratingFilter !== 'all') {
-    filteredBooks = filteredBooks.filter(book => book.rating === ratingFilter);
+    filteredBooks = filteredBooks.filter(book => book.rating === ratingFilter)
+    console.log(`Filtre note = ${ratingFilter}`, filteredBooks)
   }
 
   // Filtre par recherche
   if (searchQuery.trim() !== '') {
-    const query = searchQuery.toLowerCase();
+    const query = searchQuery.toLowerCase()
     filteredBooks = filteredBooks.filter(book => 
       book.titre.toLowerCase().includes(query) || 
       book.auteur.toLowerCase().includes(query)
-    );
+    )
+    console.log(`Recherche = "${searchQuery}"`, filteredBooks)
   }
 
   return (
@@ -90,16 +96,12 @@ export default function BookGrid({ type, onBookClick, preFilteredBooks = null, o
           ))}
         </div>
       ) : (
-        <div style={{ 
-          textAlign: 'center', 
-          padding: '3rem', 
-          color: 'rgba(255, 245, 238, 0.6)' 
-        }}>
-          <p style={{ fontSize: '1.125rem' }}>
+        <div>
+          <p>
             Aucun livre ne correspond à vos filtres
           </p>
         </div>
       )}
     </div>
-  );
+  )
 }

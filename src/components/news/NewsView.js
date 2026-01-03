@@ -1,5 +1,5 @@
-import { Bell, Calendar, CheckCircle, Sparkles, Rocket } from 'lucide-react';
-import '../../styles/News.css';
+import { Bell, Calendar, CheckCircle, Sparkles, Rocket } from 'lucide-react'
+import '../../styles/News.css'
 
 export default function NewsView() {
   const news = [
@@ -34,7 +34,7 @@ export default function NewsView() {
         'Interface immersive en plein écran'
       ]
     }
-  ];
+  ]
 
   const comingSoon = [
     {
@@ -67,7 +67,7 @@ export default function NewsView() {
       title: 'Mode PWA',
       description: 'Installe CruShelf comme une app sur ton téléphone ou ordinateur.'
     }
-  ];
+  ]
 
   return (
     <div className="news-container">
@@ -143,5 +143,5 @@ export default function NewsView() {
         </div>
       </div>
     </div>
-  );
+  )
 }

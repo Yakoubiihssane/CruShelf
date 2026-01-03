@@ -1,5 +1,5 @@
-import { BookOpen, Upload } from 'lucide-react';
-import '../../styles/EmptyLibrary.css';
+import { BookOpen, Upload } from 'lucide-react'
+import '../../styles/EmptyLibrary.css'
 
 export default function EmptyLibrary({ type, onAddBook }) {
   const messages = {
@@ -11,9 +11,9 @@ export default function EmptyLibrary({ type, onAddBook }) {
       title: "Aucun audiobook pour le moment",
       subtitle: "Ajoute tes premiers audiobooks et profite de tes histoires préférées en déplacement."
     }
-  };
+  }
 
-  const message = messages[type] || messages.books;
+  const message = messages[type] || messages.books
 
   return (
     <div className="empty-library">
@@ -34,5 +34,5 @@ export default function EmptyLibrary({ type, onAddBook }) {
         </button>
       </div>
     </div>
-  );
+  )
 }

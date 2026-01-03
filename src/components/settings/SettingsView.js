@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from 'react'
 import { 
   Settings as SettingsIcon, 
   User, 
@@ -10,157 +10,157 @@ import {
   Sun,
   Moon,
   Trash2
-} from 'lucide-react';
-import { getUsers, saveUsers, setCurrentUser, logout } from '../../utils/storage';
-import { validateEmail, validateUsername } from '../../utils/auth';
-import '../../styles/Settings.css';
+} from 'lucide-react'
+import { getUsers, saveUsers, setCurrentUser, logout } from '../../utils/storage'
+import { validateEmail, validateUsername } from '../../utils/auth'
+import '../../styles/Settings.css'
 
 export default function SettingsView({ user, onUpdate, onLogout }) {
-  const [username, setUsername] = useState(user.username);
-  const [email, setEmail] = useState(user.email);
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [username, setUsername] = useState(user.username)
+  const [email, setEmail] = useState(user.email)
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   
-  const [theme, setTheme] = useState(user.settings?.theme || 'light');
+  const [theme, setTheme] = useState(user.settings?.theme || 'light')
   
-  const [errors, setErrors] = useState({});
-  const [success, setSuccess] = useState({});
-  const [loading, setLoading] = useState({});
+  const [errors, setErrors] = useState({})
+  const [success, setSuccess] = useState({})
+  const [loading, setLoading] = useState({})
 
   // Mettre à jour le profil
   const handleUpdateProfile = () => {
-    setErrors({});
-    setSuccess({});
+    setErrors({})
+    setSuccess({})
     
-    const newErrors = {};
+    const newErrors = {}
 
     if (!validateUsername(username)) {
-      newErrors.username = '3-20 caractères, lettres, chiffres et _ uniquement';
+      newErrors.username = '3-20 caractères, lettres, chiffres et _ uniquement'
     }
 
     if (!validateEmail(email)) {
-      newErrors.email = 'Format d\'email invalide';
+      newErrors.email = 'Format d\'email invalide'
     }
 
     if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
+      setErrors(newErrors)
+      return
     }
 
-    setLoading({ profile: true });
+    setLoading({ profile: true })
 
     // Mettre à jour l'utilisateur
-    const users = getUsers();
-    const userIndex = users.findIndex(u => u.id === user.id);
+    const users = getUsers()
+    const userIndex = users.findIndex(u => u.id === user.id)
     
     if (userIndex !== -1) {
-      users[userIndex].username = username;
-      users[userIndex].email = email;
+      users[userIndex].username = username
+      users[userIndex].email = email
       
-      saveUsers(users);
-      setCurrentUser(users[userIndex]);
+      saveUsers(users)
+      setCurrentUser(users[userIndex])
       
-      setSuccess({ profile: 'Profil mis à jour avec succès !' });
-      if (onUpdate) onUpdate();
+      setSuccess({ profile: 'Profil mis à jour avec succès !' })
+      if (onUpdate) onUpdate()
     }
 
-    setLoading({ profile: false });
-  };
+    setLoading({ profile: false })
+  }
 
   // Changer le mot de passe
   const handleChangePassword = () => {
-    setErrors({});
-    setSuccess({});
+    setErrors({})
+    setSuccess({})
     
-    const newErrors = {};
+    const newErrors = {}
 
     if (!currentPassword) {
-      newErrors.currentPassword = 'Le mot de passe actuel est requis';
+      newErrors.currentPassword = 'Le mot de passe actuel est requis'
     }
 
     if (!newPassword) {
-      newErrors.newPassword = 'Le nouveau mot de passe est requis';
+      newErrors.newPassword = 'Le nouveau mot de passe est requis'
     } else if (newPassword.length < 8) {
-      newErrors.newPassword = 'Minimum 8 caractères';
+      newErrors.newPassword = 'Minimum 8 caractères'
     }
 
     if (newPassword !== confirmPassword) {
-      newErrors.confirmPassword = 'Les mots de passe ne correspondent pas';
+      newErrors.confirmPassword = 'Les mots de passe ne correspondent pas'
     }
 
     if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
+      setErrors(newErrors)
+      return
     }
 
-    setLoading({ password: true });
+    setLoading({ password: true })
 
     // Vérifier le mot de passe actuel
-    const hashedCurrent = btoa(currentPassword);
+    const hashedCurrent = btoa(currentPassword)
     if (hashedCurrent !== user.password) {
-      setErrors({ currentPassword: 'Mot de passe actuel incorrect' });
-      setLoading({ password: false });
-      return;
+      setErrors({ currentPassword: 'Mot de passe actuel incorrect' })
+      setLoading({ password: false })
+      return
     }
 
     // Mettre à jour le mot de passe
-    const users = getUsers();
-    const userIndex = users.findIndex(u => u.id === user.id);
+    const users = getUsers()
+    const userIndex = users.findIndex(u => u.id === user.id)
     
     if (userIndex !== -1) {
-      users[userIndex].password = btoa(newPassword);
+      users[userIndex].password = btoa(newPassword)
       
-      saveUsers(users);
-      setCurrentUser(users[userIndex]);
+      saveUsers(users)
+      setCurrentUser(users[userIndex])
       
-      setSuccess({ password: 'Mot de passe changé avec succès !' });
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
+      setSuccess({ password: 'Mot de passe changé avec succès !' })
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
     }
 
-    setLoading({ password: false });
-  };
+    setLoading({ password: false })
+  }
 
   // Changer le thème
   const handleThemeChange = (newTheme) => {
-    setTheme(newTheme);
+    setTheme(newTheme)
     
-    const users = getUsers();
-    const userIndex = users.findIndex(u => u.id === user.id);
+    const users = getUsers()
+    const userIndex = users.findIndex(u => u.id === user.id)
     
     if (userIndex !== -1) {
       users[userIndex].settings = {
         ...users[userIndex].settings,
         theme: newTheme
-      };
+      }
       
-      saveUsers(users);
-      setCurrentUser(users[userIndex]);
+      saveUsers(users)
+      setCurrentUser(users[userIndex])
       
-      if (onUpdate) onUpdate();
+      if (onUpdate) onUpdate()
     }
-  };
+  }
 
   // Supprimer le compte
   const handleDeleteAccount = () => {
     const confirmation = window.prompt(
       'Cette action est irréversible ! Pour confirmer, tapez votre nom d\'utilisateur :'
-    );
+    )
 
     if (confirmation === user.username) {
-      const users = getUsers();
-      const filteredUsers = users.filter(u => u.id !== user.id);
+      const users = getUsers()
+      const filteredUsers = users.filter(u => u.id !== user.id)
       
-      saveUsers(filteredUsers);
-      logout();
+      saveUsers(filteredUsers)
+      logout()
       
-      if (onLogout) onLogout();
+      if (onLogout) onLogout()
     } else if (confirmation !== null) {
-      alert('Nom d\'utilisateur incorrect. Suppression annulée.');
+      alert('Nom d\'utilisateur incorrect. Suppression annulée.')
     }
-  };
+  }
 
   return (
     <div className="settings-container">
@@ -175,7 +175,7 @@ export default function SettingsView({ user, onUpdate, onLogout }) {
           <User size={20} />
           Informations du profil
         </h2>
-        <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleUpdateProfile(); }}>
+        <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleUpdateProfile() }}>
           <div className="settings-form-group">
             <label className="settings-label">
               <User size={16} />
@@ -238,7 +238,7 @@ export default function SettingsView({ user, onUpdate, onLogout }) {
           <Lock size={20} />
           Changer le mot de passe
         </h2>
-        <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleChangePassword(); }}>
+        <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleChangePassword() }}>
           <div className="settings-form-group">
             <label className="settings-label">Mot de passe actuel</label>
             <input
@@ -309,33 +309,6 @@ export default function SettingsView({ user, onUpdate, onLogout }) {
         </form>
       </div>
 
-      {/* Thème */}
-      <div className="settings-section">
-        <h2 className="settings-section-title">
-          Apparence
-        </h2>
-        <div className="theme-toggle">
-          <div 
-            className={`theme-option ${theme === 'light' ? 'active' : ''}`}
-            onClick={() => handleThemeChange('light')}
-          >
-            <div className="theme-option-icon">
-              <Sun size={32} />
-            </div>
-            <div className="theme-option-label">Clair</div>
-          </div>
-          <div 
-            className={`theme-option ${theme === 'dark' ? 'active' : ''}`}
-            onClick={() => handleThemeChange('dark')}
-          >
-            <div className="theme-option-icon">
-              <Moon size={32} />
-            </div>
-            <div className="theme-option-label">Sombre</div>
-          </div>
-        </div>
-      </div>
-
       {/* Zone de danger */}
       <div className="settings-section danger-zone">
         <h2 className="settings-section-title danger-zone-title">
@@ -354,5 +327,5 @@ export default function SettingsView({ user, onUpdate, onLogout }) {
         </button>
       </div>
     </div>
-  );
+  )
 }

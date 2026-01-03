@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from 'react'
 import { 
   X, 
   Book, 
@@ -9,24 +9,24 @@ import {
   Play,
   Edit,
   Trash2
-} from 'lucide-react';
-import { updateBook, deleteBook } from '../../utils/storage';
+} from 'lucide-react'
+import { updateBook, deleteBook } from '../../utils/storage'
 import '../../styles/BookDetails.css'
-import EditBookDetails from './EditBookDetails';
+import EditBookDetails from './EditBookDetails'
 
 export default function BookDetails({ book, isOpen, onClose, onUpdate, onRead }) {
-    const [status, setStatus] = useState(book.status);
-    const [rating, setRating] = useState(book.rating);
-    const [isEditOpen, setIsEditOpen] = useState(false);
+    const [status, setStatus] = useState(book.status)
+    const [rating, setRating] = useState(book.rating)
+    const [isEditOpen, setIsEditOpen] = useState(false)
 
-    if (!isOpen) return null;
+    if (!isOpen) return null
 
     const statusOptions = [
         { value: 'not_started', label: 'Pas commencé' },
         { value: 'reading', label: 'En cours' },
         { value: 'finished', label: 'Lu' },
         { value: 'abandoned', label: 'Abandonné' }
-    ];
+    ]
 
     const ratingOptions = [
         { value: 'heart', emoji: '❤️', label: 'Coup de cœur' },
@@ -34,41 +34,41 @@ export default function BookDetails({ book, isOpen, onClose, onUpdate, onRead })
         { value: 'neutral', emoji: '😐', label: 'Neutre' },
         { value: 'meh', emoji: '😕', label: 'Pas trop' },
         { value: 'no', emoji: '❌', label: 'Big No' }
-    ];
+    ]
 
     const handleStatusChange = (newStatus) => {
-        setStatus(newStatus);
-        const result = updateBook(book.id, { status: newStatus });
+        setStatus(newStatus)
+        const result = updateBook(book.id, { status: newStatus })
         if (result.success && onUpdate) {
-        onUpdate();
+        onUpdate()
         }
-    };
+    }
 
     const handleRatingChange = (newRating) => {
-        setRating(newRating);
-        const result = updateBook(book.id, { rating: newRating });
+        setRating(newRating)
+        const result = updateBook(book.id, { rating: newRating })
         if (result.success && onUpdate) {
-        onUpdate();
+        onUpdate()
         }
-    };
+    }
 
     const handleDelete = () => {
         if (window.confirm(`Êtes-vous sûr de vouloir supprimer "${book.titre}" ?`)) {
-        const result = deleteBook(book.id);
-        if (result.success) {
-            if (onUpdate) onUpdate();
-            onClose();
+            const result = deleteBook(book.id)
+            if (result.success) {
+                if (onUpdate) onUpdate()
+                onClose()
+            }
         }
-        }
-    };
+    }
 
     const handleEdit = () => {
-        setIsEditOpen(true);
-    };
+        setIsEditOpen(true)
+    }
 
     const handleRead = () => {
         if (onRead) {
-            onRead(book);
+            onRead(book)
         }
     }
 
@@ -76,135 +76,136 @@ export default function BookDetails({ book, isOpen, onClose, onUpdate, onRead })
         <div className="modal-overlay" onClick={onClose}>
             <div className="modal-content" onClick={(e) => e.stopPropagation()}>
                 <button className="modal-close" onClick={onClose}>
-                <X size={24} />
+                    <X size={24} />
                 </button>
 
                 {/* Header avec couverture */}
                 <div className="modal-header">
-                <div className="modal-cover">
-                    {book.couverture ? (
-                    <img src={book.couverture} alt={book.titre} />
-                    ) : (
-                    <div className="modal-cover-placeholder">
-                        {book.type === 'audio' ? <Music size={48} /> : <Book size={48} />}
+                    <div className="modal-cover">
+                        {book.couverture ? (
+                            <img src={book.couverture} alt={book.titre} />
+                        ) : (
+                            <div className="modal-cover-placeholder">
+                                {book.type === 'audio' ? <Music size={48} /> : <Book size={48} />}
+                            </div>
+                        )}
                     </div>
-                    )}
-                </div>
 
-                <div className="modal-info">
-                    <h2 className="modal-title">{book.titre}</h2>
-                    <p className="modal-author">par {book.auteur}</p>
+                    <div className="modal-info">
+                        <h2 className="modal-title">{book.titre}</h2>
+                        <p className="modal-author">par {book.auteur}</p>
 
-                    <div className="modal-meta">
-                    {book.nombreDePages && (
-                        <div className="modal-meta-item">
-                        <FileText size={16} />
-                        <span>{book.nombreDePages} pages</span>
+                        <div className="modal-meta">
+                            {book.nombreDePages && (
+                                <div className="modal-meta-item">
+                                    <FileText size={16} />
+                                    <span>{book.nombreDePages} pages</span>
+                                </div>
+                            )}
+                            
+                            {book.duree && (
+                                <div className="modal-meta-item">
+                                    <Music size={16} />
+                                    <span>{Math.floor(book.duree / 60)}h {book.duree % 60}min</span>
+                                </div>
+                            )}
+
+                            {book.editeur && (
+                                <div className="modal-meta-item">
+                                    <Building2 size={16} />
+                                    <span>{book.editeur}</span>
+                                </div>
+                            )}
+
+                            <div className="modal-meta-item">
+                                <Calendar size={16} />
+                                <span>Ajouté le {new Date(book.addedAt).toLocaleDateString('fr-FR')}</span>
+                            </div>
                         </div>
-                    )}
-                    
-                    {book.duree && (
-                        <div className="modal-meta-item">
-                        <Music size={16} />
-                        <span>{Math.floor(book.duree / 60)}h {book.duree % 60}min</span>
+
+                        <div className="modal-status">
+                            {statusOptions.find(s => s.value === status)?.label}
                         </div>
-                    )}
-
-                    {book.editeur && (
-                        <div className="modal-meta-item">
-                        <Building2 size={16} />
-                        <span>{book.editeur}</span>
-                        </div>
-                    )}
-
-                    <div className="modal-meta-item">
-                        <Calendar size={16} />
-                        <span>Ajouté le {new Date(book.addedAt).toLocaleDateString('fr-FR')}</span>
                     </div>
-                    </div>
-
-                    <div className="modal-status">
-                    {statusOptions.find(s => s.value === status)?.label}
-                    </div>
-                </div>
                 </div>
 
                 {/* Body */}
                 <div className="modal-body">
-                {/* Description */}
-                {book.description && (
+                    {/* Description */}
+                    {book.description && (
+                        <div className="modal-section">
+                            <h3 className="modal-section-title">
+                                <FileText size={20} />
+                                Description
+                            </h3>
+                            <p className="modal-description">{book.description}</p>
+                        </div>
+                    )}
+
+                    {/* Actions */}
                     <div className="modal-section">
-                    <h3 className="modal-section-title">
-                        <FileText size={20} />
-                        Description
-                    </h3>
-                    <p className="modal-description">{book.description}</p>
-                    </div>
-                )}
-
-                {/* Actions */}
-                <div className="modal-section">
-                    <h3 className="modal-section-title">Actions</h3>
-                    <div className="modal-actions">
-                    <button className="modal-btn modal-btn-primary" onClick={handleRead}>
-                        <Play size={18} />
-                        {book.type === 'audio' ? 'Écouter' : 'Lire'}
-                    </button>
-                    <button className="modal-btn modal-btn-secondary" onClick={handleEdit}>
-                        <Edit size={18} />
-                        Modifier
-                    </button>
-                    <button className="modal-btn modal-btn-danger" onClick={handleDelete}>
-                        <Trash2 size={18} />
-                        Supprimer
-                    </button>
-                    </div>
-                </div>
-
-                {/* Statut */}
-                <div className="modal-section">
-                    <h3 className="modal-section-title">Statut</h3>
-                    <div className="status-selector">
-                    {statusOptions.map(option => (
-                        <button
-                        key={option.value}
-                        className={`status-option ${status === option.value ? 'active' : ''}`}
-                        onClick={() => handleStatusChange(option.value)}
-                        >
-                        {option.label}
-                        </button>
-                    ))}
-                    </div>
-                </div>
-
-                {/* Note */}
-                <div className="modal-section">
-                    <h3 className="modal-section-title">Ma note</h3>
-                    <div className="rating-selector">
-                        {ratingOptions.map(option => (
-                            <button
-                            key={option.value}
-                            className={`rating-option ${rating === option.value ? 'active' : ''}`}
-                            onClick={() => handleRatingChange(option.value)}
-                            >
-                            <span>{option.emoji}</span>
-                            <span className="rating-label">{option.label}</span>
+                        <h3 className="modal-section-title">Actions</h3>
+                        <div className="modal-actions">
+                            <button className="modal-btn modal-btn-primary" onClick={handleRead}>
+                                <Play size={18} />
+                                {book.type === 'audio' ? 'Écouter' : 'Lire'}
                             </button>
-                        ))}
+                            <button className="modal-btn modal-btn-secondary" onClick={handleEdit}>
+                                <Edit size={18} />
+                                Modifier
+                            </button>
+                            <button className="modal-btn modal-btn-danger" onClick={handleDelete}>
+                                <Trash2 size={18} />
+                                Supprimer
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Statut */}
+                    <div className="modal-section">
+                        <h3 className="modal-section-title">Statut</h3>
+                        <div className="status-selector">
+                            {statusOptions.map(option => (
+                                <button
+                                    key={option.value}
+                                    className={`status-option ${status === option.value ? 'active' : ''}`}
+                                    onClick={() => handleStatusChange(option.value)}
+                                >
+                                    {option.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Note */}
+                    <div className="modal-section">
+                        <h3 className="modal-section-title">Ma note</h3>
+                        <div className="rating-selector">
+                            {ratingOptions.map(option => (
+                                <button
+                                    key={option.value}
+                                    className={`rating-option ${rating === option.value ? 'active' : ''}`}
+                                    onClick={() => handleRatingChange(option.value)}
+                                >
+                                    <span>{option.emoji}</span>
+                                    <span className="rating-label">{option.label}</span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
                 </div>
+
+                {/* Modal d'édition */}
+                <EditBookDetails 
+                    book={book}
+                    isOpen={isEditOpen}
+                    onClose={() => setIsEditOpen(false)}
+                    onUpdate={() => {
+                        setIsEditOpen(false)
+                        if (onUpdate) onUpdate()
+                    }}
+                />
             </div>
-            {/* Modal d'édition */}
-            <EditBookDetails 
-                book={book}
-                isOpen={isEditOpen}
-                onClose={() => setIsEditOpen(false)}
-                onUpdate={() => {
-                    setIsEditOpen(false);
-                    if (onUpdate) onUpdate();
-                }}
-            />
         </div>
-        </div>
-    );
+    )
 }

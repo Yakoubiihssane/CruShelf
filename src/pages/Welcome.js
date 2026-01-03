@@ -17,12 +17,16 @@ export default function Welcome() {
 
     // Effet qui change de citations toutes les 2 secondes
     useEffect(() => {
+        console.log('Welcome monté')
         const interval = setInterval(() => {
             // Le modulo permet de revenir à la première citation à la fin
             setCurrentQuote((prev) => (prev + 1) % quotes.length)
         }, 2000)
         // Arrêter l'interval quand le composant disparaît
-        return () => clearInterval(interval)
+        return () => {
+            clearInterval(interval)
+            console.log('Welcome démonté, interval nettoyé')
+        }
     }, [])
 
     return (
@@ -88,8 +92,6 @@ export default function Welcome() {
                         {quotes.map((_, index) => (
                             <button
                                 key={index}
-                                // Permet de sélectionner une citation manuellement
-                                onClick={() => setCurrentQuote(index)}
                                 className={`pagination-dot ${index === currentQuote ? 'active' : ''}`}
                                 aria-label={`Citation ${index + 1}`}
                             />

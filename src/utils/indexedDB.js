@@ -1,115 +1,223 @@
 // Configuration de la base de données
-const DB_NAME = 'CruShelfDB';
-const DB_VERSION = 1;
-const STORE_NAME = 'books';
+const DB_NAME = 'CruShelfDB'
+const DB_VERSION = 1
+// Nom du "tiroir" où on stocke les livres
+const STORE_NAME = 'books'
 
-// Ouvrir/créer la base de données
+// Ouvrir / Créer la base de données
 const openDB = () => {
+  // On retourne une Promise car IndexedDB est asynchrone
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
+    // Demande au navigateur d’ouvrir la base
+    const request = indexedDB.open(DB_NAME, DB_VERSION)
 
+    // Cette fonction s’exécute UNIQUEMENT
+    // si la base n’existe pas encore
+    // ou si la version change
     request.onupgradeneeded = (event) => {
-      const db = event.target.result;
-      
-      // Créer le store pour les livres s'il n'existe pas
+      const db = event.target.result
+
+      // Si le tiroir "books" n'existe pas encore
       if (!db.objectStoreNames.contains(STORE_NAME)) {
-        const objectStore = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-        objectStore.createIndex('userId', 'userId', { unique: false });
+
+        // Création du tiroir
+        // keyPath: 'id' => chaque livre aura un id unique
+        const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' })
+
+        // Index pour retrouver les livres par utilisateur
+        store.createIndex('userId', 'userId', { unique: false })
+        console.log('IndexedDB initialisée avec store "books"')
       }
-    };
-  });
-};
+    }
+
+    // Si tout s'est bien passé → on retourne la base
+    request.onsuccess = () => {
+      console.log('IndexedDB ouverte avec succès')
+      resolve(request.result)
+    }
+
+
+    // En cas d’erreur → on la retourne
+    request.onerror = () => {
+      console.error('Erreur ouverture IndexedDB:', request.error)
+      reject(request.error)
+    }
+  })
+}
+
 
 // Sauvegarder un fichier
-export const saveFileToIndexedDB = async (bookId, userId, fileBlob, metadata) => {
+export const saveFileToIndexedDB = async (
+  bookId,
+  userId,
+  fileBlob,
+  metadata
+) => {
   try {
-    const db = await openDB();
-    const transaction = db.transaction([STORE_NAME], 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
+    // Ouvrir la base
+    const db = await openDB()
 
+    // Démarrer une transaction en écriture
+    const tx = db.transaction([STORE_NAME], 'readwrite')
+
+    // Accéder au tiroir "books"
+    const store = tx.objectStore(STORE_NAME)
+
+    // Données à sauvegarder
     const data = {
-      id: bookId,
-      userId: userId,
-      file: fileBlob,
-      metadata: metadata,
-      savedAt: new Date().toISOString()
-    };
+      id: bookId,          // Identifiant unique du livre
+      userId,              // Propriétaire du livre
+      file: fileBlob,      // Le fichier (PDF, EPUB, etc.)
+      metadata,            // Titre, auteur, etc.
+      savedAt: new Date().toISOString() // Date de sauvegarde
+    }
 
-    return new Promise((resolve, reject) => {
-      const request = store.put(data);
-      request.onsuccess = () => resolve(true);
-      request.onerror = () => reject(request.error);
-    });
+    // Ajouter le livre dans la base
+    store.put(data)
+
+    // Attendre que la transaction soit terminée
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = () => {
+        console.log(`Livre ${bookId} sauvegardé pour user ${userId}`)
+        resolve(true)
+      }
+      tx.onerror = () => {
+        console.error('Erreur transaction saveFile:', tx.error)
+        reject(tx.error)
+      }
+    })
+
+    return true
   } catch (error) {
-    console.error('Erreur sauvegarde IndexedDB:', error);
-    return false;
+    console.error('Erreur saveFileToIndexedDB:', error)
+    return false
   }
-};
+}
 
-// Récupérer un fichier
+
+// Récuperer un fichier par ID 
 export const getFileFromIndexedDB = async (bookId) => {
   try {
-    const db = await openDB();
-    const transaction = db.transaction([STORE_NAME], 'readonly');
-    const store = transaction.objectStore(STORE_NAME);
+    // Ouvrir la base
+    const db = await openDB()
 
-    return new Promise((resolve, reject) => {
-      const request = store.get(bookId);
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
+    // Transaction en lecture seule
+    const tx = db.transaction([STORE_NAME], 'readonly')
+
+    // Accéder au tiroir
+    const store = tx.objectStore(STORE_NAME)
+
+    // Demander le livre par son id
+    const request = store.get(bookId)
+
+    // Transformer IndexedDB en Promise
+    return await new Promise((resolve, reject) => {
+      request.onsuccess = () => {
+        console.log(`Livre ${bookId} récupéré`)
+        resolve(request.result)
+      }
+      request.onerror = () => {
+        console.error('Erreur lecture getFile:', request.error)
+        reject(request.error)
+      }
+    })
   } catch (error) {
-    console.error('Erreur lecture IndexedDB:', error);
-    return null;
+    console.error('Erreur lecture IndexedDB:', error)
+    return null
   }
-};
+}
 
-// Récupérer tous les fichiers d'un utilisateur
+
+// Récuperer tous les livres d'un utilisateur
 export const getAllUserFiles = async (userId) => {
   try {
-    const db = await openDB();
-    const transaction = db.transaction([STORE_NAME], 'readonly');
-    const store = transaction.objectStore(STORE_NAME);
-    const index = store.index('userId');
+    // Ouvrir la base
+    const db = await openDB()
 
-    return new Promise((resolve, reject) => {
-      const request = index.getAll(userId);
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
+    // Transaction en lecture seule
+    const tx = db.transaction([STORE_NAME], 'readonly')
+
+    // Accéder au tiroir
+    const store = tx.objectStore(STORE_NAME)
+
+    // Accéder à l’index userId
+    const index = store.index('userId')
+
+    // Récupérer tous les livres de cet utilisateur
+    const request = index.getAll(userId)
+
+    return await new Promise((resolve, reject) => {
+      request.onsuccess = () => {
+        console.log(`Tous les livres récupérés pour user ${userId}`)
+        resolve(request.result)
+      }
+      request.onerror = () => {
+        console.error('Erreur lecture getAllUserFiles:', request.error)
+        reject(request.error)
+      }
+    })
   } catch (error) {
-    console.error('Erreur lecture IndexedDB:', error);
-    return [];
+    console.error('Erreur lecture IndexedDB:', error)
+    return []
   }
-};
+}
 
-// Supprimer un fichier
+
+// Supprimer un livre
 export const deleteFileFromIndexedDB = async (bookId) => {
   try {
-    const db = await openDB();
-    const transaction = db.transaction([STORE_NAME], 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
+    // Ouvrir la base
+    const db = await openDB()
 
-    return new Promise((resolve, reject) => {
-      const request = store.delete(bookId);
-      request.onsuccess = () => resolve(true);
-      request.onerror = () => reject(request.error);
-    });
+    // Transaction en écriture
+    const tx = db.transaction([STORE_NAME], 'readwrite')
+
+    // Accéder au tiroir
+    const store = tx.objectStore(STORE_NAME)
+
+    // Supprimer le livre par son id
+    store.delete(bookId)
+
+    // Attendre la fin de la transaction
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = () => {
+        console.log(`Livre ${bookId} supprimé`)
+        resolve(true)
+      }
+      tx.onerror = () => {
+        console.error('Erreur suppression deleteFile:', tx.error)
+        reject(tx.error)
+      }
+    })
+
+    return true
   } catch (error) {
-    console.error('Erreur suppression IndexedDB:', error);
-    return false;
+    console.error('Erreur suppression IndexedDB:', error)
+    return false
   }
-};
+}
 
-// Convertir un File en Blob pour stockage
+
+// Convertir un fichier en Blob
+
 export const fileToBlob = (file) => {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(new Blob([reader.result], { type: file.type }));
-    reader.onerror = reject;
-    reader.readAsArrayBuffer(file);
-  });
-};
+    const reader = new FileReader()
+
+    // Quand la lecture est terminée
+    reader.onload = () => {
+      // Transformer le fichier en Blob stockable
+      resolve(new Blob([reader.result], { type: file.type }))
+    }
+
+    // En cas d’erreur
+    reader.onerror = (error) => {
+      console.error('Erreur conversion fileToBlob:', error)
+      reject(error)
+    }
+
+    // Lire le fichier comme données binaires
+    reader.readAsArrayBuffer(file)
+  })
+}

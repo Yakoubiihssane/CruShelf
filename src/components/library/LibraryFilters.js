@@ -1,4 +1,4 @@
-import { Search, Filter } from 'lucide-react';
+import { Search, Filter } from 'lucide-react'
 import '../../styles/LibraryFilters.css'
 
 export default function LibraryFilters({ 

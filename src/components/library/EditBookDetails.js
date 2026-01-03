@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { X, Edit, Book, User, Building2, FileText, Image, Save, AlertCircle } from 'lucide-react';
-import { updateBook } from '../../utils/storage';
-import '../../styles/EditBookDetails.css';
+import { useState } from 'react'
+import { X, Edit, Book, User, Building2, FileText, Image, Save, AlertCircle } from 'lucide-react'
+import { updateBook } from '../../utils/storage'
+import '../../styles/EditBookDetails.css'
 
 export default function EditBookDetails({ book, isOpen, onClose, onUpdate }) {
   const [formData, setFormData] = useState({
@@ -10,97 +10,97 @@ export default function EditBookDetails({ book, isOpen, onClose, onUpdate }) {
     editeur: book.editeur || '',
     description: book.description || '',
     couverture: book.couverture || ''
-  });
+  })
 
-  const [newCover, setNewCover] = useState(null);
-  const [errors, setErrors] = useState({});
-  const [isSaving, setIsSaving] = useState(false);
+  const [newCover, setNewCover] = useState(null)
+  const [errors, setErrors] = useState({})
+  const [isSaving, setIsSaving] = useState(false)
 
-  if (!isOpen) return null;
+  if (!isOpen) return null
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value } = e.target
     setFormData(prev => ({
       ...prev,
       [name]: value
-    }));
+    }))
     // Effacer l'erreur quand l'utilisateur tape
     if (errors[name]) {
       setErrors(prev => ({
         ...prev,
         [name]: ''
-      }));
+      }))
     }
-  };
+  }
 
   const handleCoverChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const file = e.target.files[0]
+    if (!file) return
 
     // Vérifier le type
     if (!file.type.startsWith('image/')) {
-      setErrors({ cover: 'Veuillez sélectionner une image' });
-      return;
+      setErrors({ cover: 'Veuillez sélectionner une image' })
+      return
     }
 
     // Vérifier la taille (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      setErrors({ cover: 'L\'image ne doit pas dépasser 5MB' });
-      return;
+      setErrors({ cover: 'L\'image ne doit pas dépasser 5MB' })
+      return
     }
 
     // Convertir en base64
-    const reader = new FileReader();
+    const reader = new FileReader()
     reader.onload = (e) => {
-      setNewCover(e.target.result);
+      setNewCover(e.target.result)
       setFormData(prev => ({
         ...prev,
         couverture: e.target.result
-      }));
-    };
-    reader.readAsDataURL(file);
-  };
+      }))
+    }
+    reader.readAsDataURL(file)
+  }
 
   const validateForm = () => {
-    const newErrors = {};
+    const newErrors = {}
 
     if (!formData.titre.trim()) {
-      newErrors.titre = 'Le titre est requis';
+      newErrors.titre = 'Le titre est requis'
     }
 
     if (!formData.auteur.trim()) {
-      newErrors.auteur = 'L\'auteur est requis';
+      newErrors.auteur = 'L\'auteur est requis'
     }
 
-    return newErrors;
-  };
+    return newErrors
+  }
 
   const handleSubmit = (e) => {
-    e.preventDefault();
+    e.preventDefault()
     
-    const newErrors = validateForm();
+    const newErrors = validateForm()
     
     if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
+      setErrors(newErrors)
+      return
     }
 
-    setIsSaving(true);
+    setIsSaving(true)
 
     // Mettre à jour le livre
-    const result = updateBook(book.id, formData);
+    const result = updateBook(book.id, formData)
 
     if (result.success) {
-      if (onUpdate) onUpdate();
+      if (onUpdate) onUpdate()
       setTimeout(() => {
-        setIsSaving(false);
-        onClose();
-      }, 500);
+        setIsSaving(false)
+        onClose()
+      }, 500)
     } else {
-      setErrors({ submit: result.error || 'Erreur lors de la sauvegarde' });
-      setIsSaving(false);
+      setErrors({ submit: result.error || 'Erreur lors de la sauvegarde' })
+      setIsSaving(false)
     }
-  };
+  }
 
   return (
     <div className="edit-modal-overlay" onClick={onClose}>
@@ -118,6 +118,7 @@ export default function EditBookDetails({ book, isOpen, onClose, onUpdate }) {
 
         <div className="edit-modal-body">
           <form onSubmit={handleSubmit} className="edit-form">
+            
             {/* Titre */}
             <div className="edit-form-group">
               <label htmlFor="titre" className="edit-label">
@@ -266,5 +267,5 @@ export default function EditBookDetails({ book, isOpen, onClose, onUpdate }) {
         </div>
       </div>
     </div>
-  );
+  )
 }

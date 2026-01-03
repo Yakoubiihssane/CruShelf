@@ -13,9 +13,10 @@ GlobalWorkerOptions.workerSrc = pdfWorker
 export function lirePdf(fichier) {
     return fichier.arrayBuffer() // Convertit en ArrayBuffer, format binaire nécessaire pour PDF.js
     .then(buffer => getDocument({ data: buffer }).promise) // Charge le PDF en mémoire via PDF.js
-    .then(pdf => ({
-        nombreDePages: pdf.numPages
-    }))
+    .then(pdf => {
+        console.log(`PDF chargé: ${fichier.name}, ${pdf.numPages} pages`)
+        return { nombreDePages: pdf.numPages }
+    })
     .catch(err => {
         console.error('Erreur PDF:', err)
         return null
@@ -27,10 +28,12 @@ export function lireEpub(fichier) {
     return fichier.arrayBuffer()
     .then(buffer => {
         const livre = ePub(buffer) // On crée un objet livre où il y a les métadonnées, la structure du livre, les chapitres, et des méthodes pour accéder à la couverture ou au texte
-        return livre.ready.then(() => ({
+        return livre.ready.then(() => {
             // EPUB.js calcule les "locations" du livre (pages internes)
-            nombreDePages: livre.locations ? livre.locations.length : null
-        }))
+            const nombreDePages = livre.locations ? livre.locations.length : null
+            console.log(`EPUB chargé: ${fichier.name}, pages: ${nombreDePages}`)
+            return { nombreDePages: nombreDePages }
+        })
     })
     .catch(err => {
         console.error('Erreur EPUB:', err)
@@ -41,10 +44,12 @@ export function lireEpub(fichier) {
 // Lire un audio (seulement durée)
 export function lireAudio(fichier) {
     return parseBlob(fichier) // Parse le fichier audio pour récupérer les métadonnées
-        .then(metadata => ({
+        .then(metadata => {
             // On ne garde que la durée (en secondes)
-            duree: metadata.format.duration ? Math.round(metadata.format.duration) : null
-        }))
+            const duree = metadata.format.duration ? Math.round(metadata.format.duration) : null
+            console.log(`Audio chargé: ${fichier.name}, durée: ${duree}s`)
+            return { duree }
+        })
     .catch(err => {
         console.error('Erreur audio:', err)
         // Si erreur, on retourne juste des valeurs par défaut
@@ -56,8 +61,14 @@ export function lireAudio(fichier) {
 export function convertirEnBase64(fichier) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader() // FileReader est une API JS pour lire des fichiers locaux
-        reader.onload = () => resolve(reader.result) // Résultat en base64
-        reader.onerror = () => reject(reader.error)
+        reader.onload = () => {
+            console.log(`Fichier converti en Base64: ${fichier.name}`)
+            resolve(reader.result)
+        }
+        reader.onerror = (err) => {
+            console.error('Erreur conversion Base64:', err)
+            reject(err)
+        }
         reader.readAsDataURL(fichier) // Lit le fichier et retourne un Data URL
     })
 }
@@ -73,7 +84,10 @@ export function detecterType(fichier) {
 
 // Appel Google Books API pour récupérer les métadonnées d’un livre
 export function fetchOpenLibraryMetadata(titre, auteur) {
-    if (!titre || !auteur) return Promise.reject("Titre et auteur requis")
+    if (!titre || !auteur) {
+        console.warn('Titre ou auteur manquant pour Google Books')
+        return Promise.reject('Titre et auteur requis')
+    }
 
     const query = `https://www.googleapis.com/books/v1/volumes?q=intitle:${encodeURIComponent(titre)}+inauthor:${encodeURIComponent(auteur)}&maxResults=1`
 
@@ -82,6 +96,7 @@ export function fetchOpenLibraryMetadata(titre, auteur) {
     .then(data => {
         if (data.items && data.items.length > 0) {
             const livre = data.items[0].volumeInfo
+            console.log(`Google Books: trouvé ${livre.title} de ${livre.authors?.join(', ')}`)
             // On ne garde que les métadonnées utiles
             return {
                 titre: livre.title || titre,
@@ -92,7 +107,8 @@ export function fetchOpenLibraryMetadata(titre, auteur) {
                 couverture: livre.imageLinks ? livre.imageLinks.thumbnail : null
             }
         } else {
-            return null // Aucun résultat
+            console.warn('Aucun résultat Google Books pour', titre, auteur)
+            return null
         }
     })
         

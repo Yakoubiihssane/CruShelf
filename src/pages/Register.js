@@ -59,23 +59,29 @@ export default function Register() {
     // Quand l'utilisateur soumet le formulaire
     const handleSubmit = (e) => {
         e.preventDefault() // empêche le reload
+        console.log('Tentative d\'inscription', formData)
 
         const newErrors = validateForm()
 
         if (Object.keys(newErrors).length > 0) {
+            console.warn('Erreurs de validation', newErrors)
             setErrors(newErrors) // afficher les erreurs
             return // arrêter ici
         }
 
         // Tente de créer l'utilisateur
-        const result = registerUser(formData.username, formData.email, formData.password)
-
-        if (result.success) {
-            // succès : rediriger vers la page Welcome
-            navigate('/', { state: { registered: true } })
-        } else {
-            // échec : afficher l'erreur générale
-            setErrors({ submit: result.error })
+        try {
+            const result = registerUser(formData.username, formData.email, formData.password)
+            if (result.success) {
+                console.log('Inscription réussie pour', formData.username)
+                navigate('/', { state: { registered: true } })
+            } else {
+                console.error('Erreur inscription:', result.error)
+                setErrors({ submit: result.error })
+            }
+        } catch(err) {
+            console.error('Exception registerUser:', err)
+            setErrors({ submit: 'Erreur inattendue, réessayez plus tard' })
         }
     }
 
@@ -96,6 +102,14 @@ export default function Register() {
                     <h1 className="register-title">Créer un compte</h1>
                     <p className="register-subtitle">Rejoins CruShelf et commence ton aventure littéraire</p>
                 </div>
+
+                {/* Message d'erreur général */}
+                {errors.submit && (
+                    <div className="error-msg submit-error">
+                        <AlertCircle size={16} />
+                        {errors.submit}
+                    </div>
+                )}
 
                 <form onSubmit={handleSubmit} className="register-form">
                     {/* Username */}

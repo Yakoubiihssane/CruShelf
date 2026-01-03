@@ -1,9 +1,15 @@
 import { Calendar, BarChart3, Book, Heart, Clock } from 'lucide-react';
-import { getUserBooks } from '../../utils/storage';
+import { getUserBooks, updateGoalProgress } from '../../utils/storage';
+import StatisticsCharts from './StatisticsCharts';
+import GoalsSection from './GoalsSection';
 import '../../styles/ProfileView.css';
+import '../../styles/Statistics.css';
 
-export default function ProfileView({ user }) {
+export default function ProfileView({ user, onUpdate }) {
   const allBooks = getUserBooks();
+
+  // Mettre à jour les objectifs à chaque affichage
+  updateGoalProgress();
 
   // Calculer les statistiques
   const stats = {
@@ -12,65 +18,6 @@ export default function ProfileView({ user }) {
     reading: allBooks.filter(b => b.status === 'reading').length,
     favorites: allBooks.filter(b => b.rating === 'heart').length,
   };
-
-  // Distribution par statut
-  const statusDistribution = [
-    { 
-      label: 'Pas commencé', 
-      emoji: '📚',
-      count: allBooks.filter(b => b.status === 'not_started').length,
-      color: '#8B6F66'
-    },
-    { 
-      label: 'En cours', 
-      emoji: '📖',
-      count: allBooks.filter(b => b.status === 'reading').length,
-      color: '#A8857E'
-    },
-    { 
-      label: 'Terminés', 
-      emoji: '✅',
-      count: allBooks.filter(b => b.status === 'finished').length,
-      color: '#4CAF50'
-    },
-    { 
-      label: 'Abandonnés', 
-      emoji: '❌',
-      count: allBooks.filter(b => b.status === 'abandoned').length,
-      color: '#ff6b6b'
-    },
-  ];
-
-  // Distribution par note
-  const ratingDistribution = [
-    { 
-      label: 'Coup de cœur', 
-      emoji: '❤️',
-      count: allBooks.filter(b => b.rating === 'heart').length
-    },
-    { 
-      label: 'Pas mal', 
-      emoji: '🙂',
-      count: allBooks.filter(b => b.rating === 'good').length
-    },
-    { 
-      label: 'Neutre', 
-      emoji: '😐',
-      count: allBooks.filter(b => b.rating === 'neutral').length
-    },
-    { 
-      label: 'Pas trop', 
-      emoji: '😕',
-      count: allBooks.filter(b => b.rating === 'meh').length
-    },
-    { 
-      label: 'Big No', 
-      emoji: '❌',
-      count: allBooks.filter(b => b.rating === 'no').length
-    },
-  ];
-
-  const maxCount = Math.max(...statusDistribution.map(s => s.count), ...ratingDistribution.map(r => r.count));
 
   // Obtenir l'initiale du nom d'utilisateur
   const userInitial = user.username.charAt(0).toUpperCase();
@@ -99,7 +46,7 @@ export default function ProfileView({ user }) {
       <div className="stats-section">
         <h2 className="stats-title">
           <BarChart3 size={24} />
-          Mes statistiques
+          Vue d'ensemble
         </h2>
         <div className="stats-grid">
           <div className="stat-card">
@@ -144,49 +91,11 @@ export default function ProfileView({ user }) {
         </div>
       </div>
 
-      {/* Distribution par statut */}
-      <div className="distribution-section" style={{ marginBottom: '2rem' }}>
-        <h3 className="distribution-title">📊 Distribution par statut</h3>
-        {statusDistribution.map((item, index) => (
-          <div key={index} className="distribution-item">
-            <span className="distribution-emoji">{item.emoji}</span>
-            <div className="distribution-info">
-              <p className="distribution-label">{item.label}</p>
-              <div className="distribution-bar-container">
-                <div 
-                  className="distribution-bar" 
-                  style={{ 
-                    width: maxCount > 0 ? `${(item.count / maxCount) * 100}%` : '0%'
-                  }}
-                />
-              </div>
-            </div>
-            <span className="distribution-count">{item.count}</span>
-          </div>
-        ))}
-      </div>
+      {/* Objectifs */}
+      <GoalsSection onUpdate={onUpdate} />
 
-      {/* Distribution par note */}
-      <div className="distribution-section">
-        <h3 className="distribution-title">⭐ Distribution par note</h3>
-        {ratingDistribution.map((item, index) => (
-          <div key={index} className="distribution-item">
-            <span className="distribution-emoji">{item.emoji}</span>
-            <div className="distribution-info">
-              <p className="distribution-label">{item.label}</p>
-              <div className="distribution-bar-container">
-                <div 
-                  className="distribution-bar" 
-                  style={{ 
-                    width: maxCount > 0 ? `${(item.count / maxCount) * 100}%` : '0%'
-                  }}
-                />
-              </div>
-            </div>
-            <span className="distribution-count">{item.count}</span>
-          </div>
-        ))}
-      </div>
+      {/* Graphiques */}
+      <StatisticsCharts books={allBooks} />
     </div>
   );
 }
