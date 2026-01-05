@@ -3,7 +3,7 @@ import { getUsers, saveUsers, usernameExists, emailExists } from './storage'
 // Générer un ID unique pour chaque utilisateur
 const generateId = () => 'user_' + Date.now()
 
-// Hasher le mot de passe en Base64 (simple, pour dev perso)
+// Hasher le mot de passe en Base64
 const hashPassword = (pwd) => {
     try {
         return btoa(pwd)
@@ -58,6 +58,7 @@ export const registerUser = (username, email, pwd) => {
         email,
         password: hashedPwd,
         library: [],
+        createdAt: new Date().toISOString(),
         settings: { theme: 'light', fontSize: 'medium' },
         stats: { booksRead: 0, totalReadingTime: 0, currentStreak: 0 }
     }

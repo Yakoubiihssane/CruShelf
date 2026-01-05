@@ -5,7 +5,7 @@ import '../styles/Welcome.css'
 import Snowfall from 'react-snowfall'
 
 export default function Welcome() {
-    const navigate = useNavigate()
+    const navigate = useNavigate() // Fct pour changer de page dans l'app
     const [currentQuote, setCurrentQuote] = useState(0)
 
     const quotes = [
@@ -19,7 +19,7 @@ export default function Welcome() {
     useEffect(() => {
         console.log('Welcome monté')
         const interval = setInterval(() => {
-            // Le modulo permet de revenir à la première citation à la fin
+            // Le modulo permet de passer à la citation suivante, puis revient à 0 après la dernière
             setCurrentQuote((prev) => (prev + 1) % quotes.length)
         }, 2000)
         // Arrêter l'interval quand le composant disparaît
@@ -27,7 +27,7 @@ export default function Welcome() {
             clearInterval(interval)
             console.log('Welcome démonté, interval nettoyé')
         }
-    }, [])
+    }, [quotes.length])
 
     return (
         <div className="welcome-container">
@@ -105,5 +105,5 @@ export default function Welcome() {
                 </footer>
             </div>
         </div>
-    );
+    )
 }

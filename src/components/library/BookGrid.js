@@ -22,8 +22,8 @@ export default function BookGrid({ type, onBookClick, preFilteredBooks = null, o
       books = allBooks.filter(book => book.type === 'audio')
       console.log('Audiobooks filtrés :', books)
     } else {
-      books = allBooks.filter(book => book.type === 'pdf' || book.type === 'epub')
-      console.log('Livres PDF/EPUB filtrés :', books)
+      books = allBooks.filter(book => book.type === 'pdf')
+      console.log('Livres PDF filtrés :', books)
     }
   }
 

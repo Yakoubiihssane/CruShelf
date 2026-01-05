@@ -12,9 +12,7 @@ const openDB = () => {
     // Demande au navigateur d’ouvrir la base
     const request = indexedDB.open(DB_NAME, DB_VERSION)
 
-    // Cette fonction s’exécute UNIQUEMENT
-    // si la base n’existe pas encore
-    // ou si la version change
+    // Création du tiroir si nécessaire
     request.onupgradeneeded = (event) => {
       const db = event.target.result
 
@@ -25,20 +23,20 @@ const openDB = () => {
         // keyPath: 'id' => chaque livre aura un id unique
         const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' })
 
-        // Index pour retrouver les livres par utilisateur
+        // Création de l'index pour retrouver les livres par utilisateur
         store.createIndex('userId', 'userId', { unique: false })
         console.log('IndexedDB initialisée avec store "books"')
       }
     }
 
-    // Si tout s'est bien passé → on retourne la base
+    // Si tout s'est bien passé, on retourne la base
     request.onsuccess = () => {
       console.log('IndexedDB ouverte avec succès')
-      resolve(request.result)
+      resolve(request.result) // renvoie l’objet db
     }
 
 
-    // En cas d’erreur → on la retourne
+    // En cas d’erreur, on rejette la promesse
     request.onerror = () => {
       console.error('Erreur ouverture IndexedDB:', request.error)
       reject(request.error)
@@ -87,7 +85,6 @@ export const saveFileToIndexedDB = async (
         reject(tx.error)
       }
     })
-
     return true
   } catch (error) {
     console.error('Erreur saveFileToIndexedDB:', error)
@@ -144,7 +141,7 @@ export const getAllUserFiles = async (userId) => {
     // Accéder à l’index userId
     const index = store.index('userId')
 
-    // Récupérer tous les livres de cet utilisateur
+    // Récupérer tous les où userId correspond
     const request = index.getAll(userId)
 
     return await new Promise((resolve, reject) => {
@@ -162,7 +159,6 @@ export const getAllUserFiles = async (userId) => {
     return []
   }
 }
-
 
 // Supprimer un livre
 export const deleteFileFromIndexedDB = async (bookId) => {
@@ -200,11 +196,13 @@ export const deleteFileFromIndexedDB = async (bookId) => {
 
 
 // Convertir un fichier en Blob
-
 export const fileToBlob = (file) => {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader()
+    const reader = new FileReader() // Outil du navigateur pour lire des fichiers
 
+    // Lire le fichier comme données binaires
+    reader.readAsArrayBuffer(file)
+    
     // Quand la lecture est terminée
     reader.onload = () => {
       // Transformer le fichier en Blob stockable
@@ -217,7 +215,5 @@ export const fileToBlob = (file) => {
       reject(error)
     }
 
-    // Lire le fichier comme données binaires
-    reader.readAsArrayBuffer(file)
   })
 }

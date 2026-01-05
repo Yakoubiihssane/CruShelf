@@ -129,7 +129,7 @@ export default function Login() {
 
                     {/* Erreur de connexion */}
                     {errors.submit && (
-                        <span className="form-error">
+                        <span className="form-error" style={{ color : 'red' }}>
                             <AlertCircle size={16} /> {errors.submit}
                         </span>
                     )}

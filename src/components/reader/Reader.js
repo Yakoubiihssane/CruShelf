@@ -9,7 +9,6 @@ import {
   SkipForward,
   Music
 } from 'lucide-react'
-import ePub from 'epubjs'
 import * as pdfjsLib from 'pdfjs-dist'
 import { updateBook } from '../../utils/storage'
 import { getFileFromIndexedDB } from '../../utils/indexedDB'
@@ -17,8 +16,9 @@ import '../../styles/Reader.css'
 import { showToast } from '../ui/ToastContainer'
 
 export default function Reader({ book, onClose }) {
+  // ----------------- États -----------------
   const [isLoading, setIsLoading] = useState(true)
-  const [currentPage, setCurrentPage] = useState(book.progress || 0)
+  const [currentPage, setCurrentPage] = useState(book.progress || 1)
   const [totalPages, setTotalPages] = useState(0)
 
   // Audio states
@@ -26,21 +26,18 @@ export default function Reader({ book, onClose }) {
   const [currentTime, setCurrentTime] = useState(book.progress || 0)
   const [duration, setDuration] = useState(0)
 
-  const epubViewerRef = useRef(null)
-  const epubRenditionRef = useRef(null)
+  // Refs
   const pdfDocRef = useRef(null)
   const audioRef = useRef(null)
   const lastSavedRef = useRef(0)
 
-  // Initial load
+  // ----------------- Chargement initial -----------------
   useEffect(() => {
-    if (book.type === 'epub') loadEpub()
-    else if (book.type === 'pdf') loadPdf()
+    if (book.type === 'pdf') loadPdf()
     else if (book.type === 'audio') loadAudio()
 
     return () => {
-      // Cleanup
-      if (epubRenditionRef.current) epubRenditionRef.current.destroy()
+      // Cleanup audio
       if (audioRef.current) {
         audioRef.current.pause()
         if (audioRef.current.src) URL.revokeObjectURL(audioRef.current.src)
@@ -49,13 +46,13 @@ export default function Reader({ book, onClose }) {
     }
   }, [book])
 
-  // Sauvegarde toutes les 5 secondes si changement
+  // ----------------- Sauvegarde automatique -----------------
   useEffect(() => {
     const interval = setInterval(() => saveProgress(), 5000)
     return () => clearInterval(interval)
   }, [currentPage, currentTime])
 
-  // Marquer comme "reading" si pas encore commencé
+  // ----------------- Statut lecture -----------------
   useEffect(() => {
     if (book.status === 'not_started') {
       updateBook(book.id, { 
@@ -66,7 +63,7 @@ export default function Reader({ book, onClose }) {
     }
   }, [book.id])
 
-  // --------------------------- SAVE PROGRESS ---------------------------
+  // ----------------- Save Progress -----------------
   const saveProgress = () => {
     const now = Date.now()
     if (now - lastSavedRef.current < 4000) return // éviter spam
@@ -77,7 +74,6 @@ export default function Reader({ book, onClose }) {
     if (book.type === 'audio') {
       updates.progress = Math.floor(currentTime)
       const percent = duration > 0 ? (currentTime / duration) * 100 : 0
-
       if (percent >= 95 && book.status !== 'finished') {
         updates.status = 'finished'
         showToast('success', 'Livre terminé !', `Tu as fini "${book.titre}"`)
@@ -87,19 +83,10 @@ export default function Reader({ book, onClose }) {
     } else if (book.type === 'pdf') {
       updates.progress = currentPage
       const percent = totalPages > 0 ? (currentPage / totalPages) * 100 : 0
-
       if (percent >= 95 && book.status !== 'finished') {
         updates.status = 'finished'
         showToast('success', 'Livre terminé !', `Tu as fini "${book.titre}"`)
-      } else if (book.status === 'not_started' && currentPage > 0) {
-        updates.status = 'reading'
-      }
-    } else if (book.type === 'epub') {
-      updates.progress = currentPage // currentPage = %
-      if (currentPage >= 95 && book.status !== 'finished') {
-        updates.status = 'finished'
-        showToast('success', 'Livre terminé !', `Tu as fini "${book.titre}"`)
-      } else if (book.status === 'not_started' && currentPage > 0) {
+      } else if (book.status === 'not_started' && currentPage >= 1) {
         updates.status = 'reading'
       }
     }
@@ -107,40 +94,7 @@ export default function Reader({ book, onClose }) {
     updateBook(book.id, updates)
   }
 
-  // --------------------------- EPUB ---------------------------
-  const loadEpub = async () => {
-    try {
-      const fileData = await getFileFromIndexedDB(book.id)
-      if (!fileData?.file) throw new Error('Fichier introuvable')
-
-      const arrayBuffer = await fileData.file.arrayBuffer()
-      const bookInstance = ePub(arrayBuffer)
-      const rendition = bookInstance.renderTo(epubViewerRef.current, {
-        width: '100%',
-        height: '100%',
-        spread: 'none'
-      })
-
-      await rendition.display()
-      epubRenditionRef.current = rendition
-
-      // Navigation
-      rendition.on('relocated', (location) => {
-        const percent = bookInstance.locations.percentageFromCfi(location.start.cfi)
-        setCurrentPage(Math.round(percent * 100))
-      })
-
-      setIsLoading(false)
-    } catch (err) {
-      console.error('Erreur chargement ePub:', err)
-      setIsLoading(false)
-    }
-  }
-
-  const epubNext = () => epubRenditionRef.current?.next()
-  const epubPrev = () => epubRenditionRef.current?.prev()
-
-  // --------------------------- PDF ---------------------------
+  // ----------------- PDF -----------------
   const loadPdf = async () => {
     try {
       const fileData = await getFileFromIndexedDB(book.id)
@@ -155,7 +109,10 @@ export default function Reader({ book, onClose }) {
       pdfDocRef.current = pdf
       setTotalPages(pdf.numPages)
 
-      const startPage = Number.isInteger(book.progress) ? book.progress : 1
+      const startPage = Number.isInteger(book.progress) 
+                        && book.progress >= 1
+                        ? book.progress
+                        : 1
       await renderPdfPage(startPage)
       setCurrentPage(startPage)
       setIsLoading(false)
@@ -194,7 +151,7 @@ export default function Reader({ book, onClose }) {
     }
   }
 
-  // --------------------------- AUDIO ---------------------------
+  // ----------------- Audio -----------------
   const loadAudio = async () => {
     try {
       const fileData = await getFileFromIndexedDB(book.id)
@@ -250,7 +207,7 @@ export default function Reader({ book, onClose }) {
     onClose()
   }
 
-  // --------------------------- RENDER ---------------------------
+  // ----------------- RENDER -----------------
   return (
     <div className="reader-container">
       {/* Header */}
@@ -267,9 +224,7 @@ export default function Reader({ book, onClose }) {
         <div className="reader-progress-text">
           {book.type === 'audio' 
             ? `${formatTime(currentTime)} / ${formatTime(duration)}`
-            : book.type === 'pdf' 
-              ? `${currentPage} / ${totalPages}`
-              : `${currentPage}%`
+            : `${currentPage} / ${totalPages}`
           }
         </div>
       </div>
@@ -291,28 +246,21 @@ export default function Reader({ book, onClose }) {
           </div>
         )}
 
-        {/* EPUB */}
-        {book.type === 'epub' && !isLoading && (
-          <>
-            <div className="epub-reader"><div id="epub-viewer" ref={epubViewerRef}></div></div>
-            <div className="reader-nav reader-nav-left">
-              <button className="reader-nav-btn" onClick={epubPrev}><ChevronLeft size={24} /></button>
-            </div>
-            <div className="reader-nav reader-nav-right">
-              <button className="reader-nav-btn" onClick={epubNext}><ChevronRight size={24} /></button>
-            </div>
-          </>
-        )}
-
         {/* PDF */}
         {book.type === 'pdf' && !isLoading && (
           <>
-            <div className="pdf-reader"><canvas id="pdf-canvas" className="pdf-page-canvas"></canvas></div>
+            <div className="pdf-reader">
+              <canvas id="pdf-canvas" className="pdf-page-canvas"></canvas>
+            </div>
             <div className="reader-nav reader-nav-left">
-              <button className="reader-nav-btn" onClick={pdfPrev} disabled={currentPage <= 1}><ChevronLeft size={24} /></button>
+              <button className="reader-nav-btn" onClick={pdfPrev} disabled={currentPage <= 1}>
+                <ChevronLeft size={24} />
+              </button>
             </div>
             <div className="reader-nav reader-nav-right">
-              <button className="reader-nav-btn" onClick={pdfNext} disabled={currentPage >= totalPages}><ChevronRight size={24} /></button>
+              <button className="reader-nav-btn" onClick={pdfNext} disabled={currentPage >= totalPages}>
+                <ChevronRight size={24} />
+              </button>
             </div>
           </>
         )}
@@ -344,7 +292,9 @@ export default function Reader({ book, onClose }) {
 
               <div className="audio-buttons">
                 <button className="audio-btn" onClick={() => skip(-15)}><SkipBack size={24} /></button>
-                <button className="audio-btn audio-btn-play" onClick={togglePlay}>{isPlaying ? <Pause size={32} /> : <Play size={32} />}</button>
+                <button className="audio-btn audio-btn-play" onClick={togglePlay}>
+                  {isPlaying ? <Pause size={32} /> : <Play size={32} />}
+                </button>
                 <button className="audio-btn" onClick={() => skip(15)}><SkipForward size={24} /></button>
               </div>
             </div>

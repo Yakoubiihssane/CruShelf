@@ -216,10 +216,10 @@ export default function Register() {
                     </button>
                 </form>
 
-            <p className="register-footer">
-                Déjà un compte ? <span className="register-link" onClick={() => navigate('/login')}>Se connecter</span>
-            </p>
-        </div>
+                <p className="register-footer">
+                    Déjà un compte ? <span className="register-link" onClick={() => navigate('/login')}>Se connecter</span>
+                </p>
+            </div>
         </div>
     )
 }

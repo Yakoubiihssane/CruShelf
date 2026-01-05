@@ -9,6 +9,9 @@ import Login from './pages/Login'
 // React Router pour gérer la navigation
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
+// Le chemin protégé
+import ProtectedRoute from './routes/ProtectedRoute'
+
 export default function App() {
   return (
     <>
@@ -19,7 +22,16 @@ export default function App() {
           <Route path='/' element={<Welcome />} />
           <Route path='/register' element={<Register />} />
           <Route path='/login' element={<Login />} />
-          <Route path='/home' element={<Home />} />
+          
+          {/* Pages protégées */}
+          <Route
+            path="/home"
+            element={
+              <ProtectedRoute>
+                <Home />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </BrowserRouter>
     </>

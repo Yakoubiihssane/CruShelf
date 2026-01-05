@@ -4,12 +4,6 @@ const CURRENT_USER_KEY = 'current_user'
 
 // ===================== USERS =====================
 
-// Récupérer tous les utilisateurs
-export const getUsers = () => {
-  const users = localStorage.getItem(USERS_KEY)
-  return users ? JSON.parse(users) : []
-}
-
 // Sauvegarder tous les utilisateurs
 export const saveUsers = (users) => {
   try {
@@ -20,9 +14,15 @@ export const saveUsers = (users) => {
   }
 }
 
+// Récupérer tous les utilisateurs
+export const getUsers = () => {
+  const users = localStorage.getItem(USERS_KEY)
+  return users ? JSON.parse(users) : []
+}
+
 // Vérifier si un username existe déjà
 export const usernameExists = (username) => {
-  const users = getUsers()
+  const users = getUsers() // Le pricipe de DRY
   return users.some(user => user.username.toLowerCase() === username.toLowerCase())
 }
 
@@ -30,16 +30,6 @@ export const usernameExists = (username) => {
 export const emailExists = (email) => {
   const users = getUsers()
   return users.some(user => user.email.toLowerCase() === email.toLowerCase())
-}
-
-// Récupérer l'utilisateur connecté
-export const getCurrentUser = () => {
-  const user = localStorage.getItem(CURRENT_USER_KEY)
-  if (!user) {
-    console.warn('Aucun utilisateur connecté')
-    return null
-  }
-  return JSON.parse(user)
 }
 
 // Sauvegarder l'utilisateur connecté
@@ -50,6 +40,16 @@ export const setCurrentUser = (user) => {
   } catch (error) {
     console.error('Impossible de mettre à jour l’utilisateur courant:', error)
   }
+}
+
+// Récupérer l'utilisateur connecté
+export const getCurrentUser = () => {
+  const user = localStorage.getItem(CURRENT_USER_KEY)
+  if (!user) {
+    console.warn('Aucun utilisateur connecté')
+    return null
+  }
+  return JSON.parse(user)
 }
 
 // Déconnecter l'utilisateur
@@ -64,7 +64,7 @@ export const logout = () => {
 export const addBookToLibrary = (book) => {
   const currentUser = getCurrentUser()
   if (!currentUser) return { success: false, error: 'Utilisateur non connecté' }
-
+  // Trouver l'index du current user
   const users = getUsers()
   const userIndex = users.findIndex(u => u.id === currentUser.id)
   if (userIndex === -1) return { success: false, error: 'Utilisateur introuvable' }
@@ -109,6 +109,7 @@ export const getUserBooks = (type) => {
     return []
   }
 
+  // Si type existe retourne par type sinon retourn tous les livres
   return type
     ? currentUser.library.filter(b => b.type === type)
     : currentUser.library
@@ -177,96 +178,120 @@ export const getBooksByFilter = (filterType, filterValue) => {
 
 // Ajouter un objectif
 export const addGoal = (goal) => {
-  const currentUser = getCurrentUser();
-  if (!currentUser) return { success: false };
+  const currentUser = getCurrentUser()
+  if (!currentUser) return { success: false }
 
-  const users = getUsers();
-  const userIndex = users.findIndex(u => u.id === currentUser.id);
+  const users = getUsers()
+  const userIndex = users.findIndex(u => u.id === currentUser.id)
   
-  if (userIndex === -1) return { success: false };
+  if (userIndex === -1) return { success: false }
 
   if (!users[userIndex].goals) {
-    users[userIndex].goals = [];
+    users[userIndex].goals = []
   }
 
   const newGoal = {
-    id: 'goal_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+    id: 'goal_' + Date.now(),
     ...goal,
     current: 0,
     createdAt: new Date().toISOString()
-  };
+  }
 
-  users[userIndex].goals.push(newGoal);
+  users[userIndex].goals.push(newGoal)
   
-  saveUsers(users);
-  setCurrentUser(users[userIndex]);
+  saveUsers(users)
+  setCurrentUser(users[userIndex])
 
-  return { success: true, goal: newGoal };
-};
+  return { success: true, goal: newGoal }
+}
 
 // Supprimer un objectif
 export const deleteGoal = (goalId) => {
-  const currentUser = getCurrentUser();
-  if (!currentUser) return { success: false };
+  const currentUser = getCurrentUser()
+  if (!currentUser) return { success: false }
 
-  const users = getUsers();
-  const userIndex = users.findIndex(u => u.id === currentUser.id);
+  const users = getUsers()
+  const userIndex = users.findIndex(u => u.id === currentUser.id)
   
-  if (userIndex === -1) return { success: false };
+  if (userIndex === -1) return { success: false }
 
-  users[userIndex].goals = users[userIndex].goals.filter(g => g.id !== goalId);
+  users[userIndex].goals = users[userIndex].goals.filter(g => g.id !== goalId)
   
-  saveUsers(users);
-  setCurrentUser(users[userIndex]);
+  saveUsers(users)
+  setCurrentUser(users[userIndex])
 
-  return { success: true };
-};
+  return { success: true }
+}
 
 // Récupérer tous les objectifs
 export const getUserGoals = () => {
-  const currentUser = getCurrentUser();
-  if (!currentUser) return [];
+  const currentUser = getCurrentUser()
+  if (!currentUser) return []
 
-  return currentUser.goals || [];
-};
+  return currentUser.goals || []
+}
 
 // Mettre à jour la progression d'un objectif
 export const updateGoalProgress = () => {
-  const currentUser = getCurrentUser();
-  if (!currentUser || !currentUser.goals) return;
+  const currentUser = getCurrentUser()
+  if (!currentUser || !currentUser.goals) return
 
-  const users = getUsers();
-  const userIndex = users.findIndex(u => u.id === currentUser.id);
+  const users = getUsers()
+  const userIndex = users.findIndex(u => u.id === currentUser.id)
   
-  if (userIndex === -1) return;
+  if (userIndex === -1) return
 
-  const finishedBooks = currentUser.library.filter(b => b.status === 'finished');
+  // Calculer la progression de chaque objectif pour savoir combien de livre ont été lus
+  const finishedBooks = currentUser.library.filter(b => b.status === 'finished')
+  const now = new Date()
 
   users[userIndex].goals.forEach(goal => {
-    if (goal.type === 'books_read') {
-      // Compter les livres lus dans la période
-      const now = new Date();
-      const goalDate = new Date(goal.createdAt);
-      
-      let relevantBooks = finishedBooks;
-      
-      if (goal.period === 'monthly') {
-        relevantBooks = finishedBooks.filter(b => {
-          const bookDate = new Date(b.lastReadAt || b.addedAt);
-          return bookDate.getMonth() === now.getMonth() && 
-                 bookDate.getFullYear() === now.getFullYear();
-        });
-      } else if (goal.period === 'yearly') {
-        relevantBooks = finishedBooks.filter(b => {
-          const bookDate = new Date(b.lastReadAt || b.addedAt);
-          return bookDate.getFullYear() === now.getFullYear();
-        });
-      }
-      
-      goal.current = relevantBooks.length;
-    }
-  });
+    if (goal.type !== 'books_read') return
 
-  saveUsers(users);
-  setCurrentUser(users[userIndex]);
-};
+    goal.current = finishedBooks.filter(b => {
+      const bookDate = new Date(b.lastReadAt || b.addedAt)
+      return goal.period === 'monthly'
+        ? bookDate.getMonth() === now.getMonth() && bookDate.getFullYear() === now.getFullYear()
+        : goal.period === 'yearly'
+        ? bookDate.getFullYear() === now.getFullYear()
+        : true
+    }).length
+  })
+
+  saveUsers(users)
+  setCurrentUser(users[userIndex])
+}
+
+// Lier un audiobook à un livre
+export const linkAudioToBook = (bookId, audioBookId) => {
+  const currentUser = getCurrentUser()
+  if (!currentUser) return { success: false }
+
+  const users = getUsers()
+  const userIndex = users.findIndex(u => u.id === currentUser.id)
+  
+  if (userIndex === -1) return { success: false }
+
+  const bookIndex = users[userIndex].library.findIndex(b => b.id === bookId)
+  
+  if (bookIndex === -1) return { success: false }
+
+  // .linkedAudioId est une nouvelle propriété qu’on crée pour ce livre
+  users[userIndex].library[bookIndex].linkedAudioId = audioBookId
+  
+  saveUsers(users)
+  setCurrentUser(users[userIndex])
+
+  return { success: true }
+}
+
+// Obtenir l'audiobook lié à un livre
+export const getLinkedAudio = (bookId) => {
+  const currentUser = getCurrentUser()
+  if (!currentUser) return null
+
+  const book = currentUser.library.find(b => b.id === bookId)
+  if (!book || !book.linkedAudioId) return null
+
+  return currentUser.library.find(b => b.id === book.linkedAudioId)
+}

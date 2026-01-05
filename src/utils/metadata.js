@@ -1,4 +1,3 @@
-import ePub from 'epubjs' // Lire les fichiers epub dans le navigateur
 import { parseBlob } from 'music-metadata-browser' // Analyse les fichiers audios
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf' // Lire les pdf côté client
 import pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.entry' // Worker PDF importé, nécessaire pour que le parsing PDF ne bloque pas le navigateur
@@ -23,27 +22,9 @@ export function lirePdf(fichier) {
     })
 }
 
-// Lire un EPUB (seulement le nbr de pages)
-export function lireEpub(fichier) {
-    return fichier.arrayBuffer()
-    .then(buffer => {
-        const livre = ePub(buffer) // On crée un objet livre où il y a les métadonnées, la structure du livre, les chapitres, et des méthodes pour accéder à la couverture ou au texte
-        return livre.ready.then(() => {
-            // EPUB.js calcule les "locations" du livre (pages internes)
-            const nombreDePages = livre.locations ? livre.locations.length : null
-            console.log(`EPUB chargé: ${fichier.name}, pages: ${nombreDePages}`)
-            return { nombreDePages: nombreDePages }
-        })
-    })
-    .catch(err => {
-        console.error('Erreur EPUB:', err)
-        return null
-    })
-}
-
 // Lire un audio (seulement durée)
 export function lireAudio(fichier) {
-    return parseBlob(fichier) // Parse le fichier audio pour récupérer les métadonnées
+    return parseBlob(fichier) // Parse / Lit le fichier audio pour récupérer les métadonnées
         .then(metadata => {
             // On ne garde que la durée (en secondes)
             const duree = metadata.format.duration ? Math.round(metadata.format.duration) : null
@@ -76,7 +57,6 @@ export function convertirEnBase64(fichier) {
 // Détecter le type du fichier
 export function detecterType(fichier) {
     const ext = fichier.name.split('.').pop().toLowerCase()
-    if (ext === 'epub') return 'epub'
     if (ext === 'pdf') return 'pdf'
     if (['mp3','m4a','m4b','wav','ogg'].includes(ext)) return 'audio'
     return 'inconnu'
@@ -95,7 +75,7 @@ export function fetchOpenLibraryMetadata(titre, auteur) {
     .then(res => res.json()) // Convertit la réponse en JSON
     .then(data => {
         if (data.items && data.items.length > 0) {
-            const livre = data.items[0].volumeInfo
+            const livre = data.items[0].volumeInfo // Stocke la partie de l'objet qui contient toutes les infos
             console.log(`Google Books: trouvé ${livre.title} de ${livre.authors?.join(', ')}`)
             // On ne garde que les métadonnées utiles
             return {

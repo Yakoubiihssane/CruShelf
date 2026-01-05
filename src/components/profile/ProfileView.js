@@ -2,6 +2,7 @@ import { Calendar, BarChart3, Book, Heart, Clock } from 'lucide-react';
 import { getUserBooks, updateGoalProgress } from '../../utils/storage';
 import StatisticsCharts from './StatisticsCharts';
 import GoalsSection from './GoalsSection';
+import { useEffect } from 'react';
 import '../../styles/ProfileView.css';
 import '../../styles/Statistics.css';
 
@@ -9,7 +10,9 @@ export default function ProfileView({ user, onUpdate }) {
   const allBooks = getUserBooks();
 
   // Mettre à jour les objectifs à chaque affichage
-  updateGoalProgress();
+  useEffect(() => {
+    updateGoalProgress();
+  }, [])
 
   // Calculer les statistiques
   const stats = {
@@ -34,9 +37,10 @@ export default function ProfileView({ user, onUpdate }) {
           <p className="profile-email">{user.email}</p>
           <p className="profile-member-since">
             <Calendar size={16} />
-            Membre depuis {new Date(user.createdAt).toLocaleDateString('fr-FR', { 
+            Membre depuis le {new Date(user.createdAt).toLocaleDateString('fr-FR', { 
               year: 'numeric', 
-              month: 'long' 
+              month: 'long',
+              day: 'numeric'
             })}
           </p>
         </div>

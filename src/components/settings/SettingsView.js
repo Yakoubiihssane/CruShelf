@@ -7,8 +7,6 @@ import {
   Save, 
   AlertCircle,
   CheckCircle,
-  Sun,
-  Moon,
   Trash2
 } from 'lucide-react'
 import { getUsers, saveUsers, setCurrentUser, logout } from '../../utils/storage'
@@ -21,9 +19,7 @@ export default function SettingsView({ user, onUpdate, onLogout }) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  
-  const [theme, setTheme] = useState(user.settings?.theme || 'light')
-  
+    
   const [errors, setErrors] = useState({})
   const [success, setSuccess] = useState({})
   const [loading, setLoading] = useState({})
@@ -115,32 +111,17 @@ export default function SettingsView({ user, onUpdate, onLogout }) {
       setCurrentUser(users[userIndex])
       
       setSuccess({ password: 'Mot de passe changé avec succès !' })
+      // Petit délai pour laisser l'utilisateur voir le message
+      setTimeout(() => {
+        logout()          
+        if (onLogout) onLogout() 
+      }, 1500)
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
     }
 
     setLoading({ password: false })
-  }
-
-  // Changer le thème
-  const handleThemeChange = (newTheme) => {
-    setTheme(newTheme)
-    
-    const users = getUsers()
-    const userIndex = users.findIndex(u => u.id === user.id)
-    
-    if (userIndex !== -1) {
-      users[userIndex].settings = {
-        ...users[userIndex].settings,
-        theme: newTheme
-      }
-      
-      saveUsers(users)
-      setCurrentUser(users[userIndex])
-      
-      if (onUpdate) onUpdate()
-    }
   }
 
   // Supprimer le compte

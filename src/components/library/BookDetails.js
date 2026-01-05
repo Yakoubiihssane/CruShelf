@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { 
   X, 
   Book, 
@@ -8,17 +8,30 @@ import {
   Building2,
   Play,
   Edit,
-  Trash2
+  Trash2,
+  Headphones
 } from 'lucide-react'
 import { updateBook, deleteBook } from '../../utils/storage'
 import '../../styles/BookDetails.css'
 import EditBookDetails from './EditBookDetails'
+import LinkAudioModal from './LinkAudioModal';
 
 export default function BookDetails({ book, isOpen, onClose, onUpdate, onRead }) {
     const [status, setStatus] = useState(book.status)
     const [rating, setRating] = useState(book.rating)
     const [isEditOpen, setIsEditOpen] = useState(false)
 
+    const [isLinkAudioOpen, setIsLinkAudioOpen] = useState(false);
+
+    useEffect(() => {
+        setStatus(book.status)
+    }, [book.status])
+
+    useEffect(() => {
+        setRating(book.rating)
+    }, [book.rating])
+
+    
     if (!isOpen) return null
 
     const statusOptions = [
@@ -154,6 +167,15 @@ export default function BookDetails({ book, isOpen, onClose, onUpdate, onRead })
                                 <Edit size={18} />
                                 Modifier
                             </button>
+                            {book.type !== 'audio' && (
+                                <button 
+                                    className="modal-btn modal-btn-secondary" 
+                                    onClick={() => setIsLinkAudioOpen(true)}
+                                >
+                                    <Headphones size={18} />
+                                    {book.linkedAudioId ? 'Changer l\'audio' : 'Lier un audio'}
+                                </button>
+                            )}
                             <button className="modal-btn modal-btn-danger" onClick={handleDelete}>
                                 <Trash2 size={18} />
                                 Supprimer
@@ -203,6 +225,17 @@ export default function BookDetails({ book, isOpen, onClose, onUpdate, onRead })
                     onUpdate={() => {
                         setIsEditOpen(false)
                         if (onUpdate) onUpdate()
+                    }}
+                />
+
+                {/* Modal Link Audio */}
+                <LinkAudioModal 
+                    book={book}
+                    isOpen={isLinkAudioOpen}
+                    onClose={() => setIsLinkAudioOpen(false)}
+                    onUpdate={() => {
+                        setIsLinkAudioOpen(false);
+                        if (onUpdate) onUpdate();
                     }}
                 />
             </div>
