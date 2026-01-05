@@ -11,13 +11,13 @@ export default function NewsView() {
       description: 'Bienvenue dans ta nouvelle bibliothèque personnelle ! CruShelf est maintenant disponible avec toutes les fonctionnalités essentielles.',
       features: [
         'Gestion complète de ta bibliothèque (livres & audiobooks)',
-        'Upload de fichiers ePub, PDF et MP3/M4A',
+        'Upload de fichiers PDF et MP3/M4A',
         'Extraction automatique des métadonnées via Open Library',
-        'Lecteur intégré pour ePub, PDF et audiobooks',
+        'Lecteur intégré pour PDF et audiobooks',
         'Système de notation et de statuts',
         'Filtres et recherche avancés',
-        'Statistiques détaillées dans ton profil',
-        'Paramètres personnalisables'
+        'Sauvegarde automatique de la progression',
+        'Statistiques détaillées dans ton profil'
       ]
     },
     {
@@ -27,11 +27,11 @@ export default function NewsView() {
       title: 'Lecteur universel',
       description: 'Lis tes livres et écoute tes audiobooks directement dans CruShelf !',
       features: [
-        'Lecteur ePub avec navigation fluide',
+        'Intégration d\'un lecteur ePub avec navigation fluide',
         'Lecteur PDF page par page',
         'Player audio avec contrôles complets',
-        'Sauvegarde automatique de la progression',
-        'Interface immersive en plein écran'
+        'Interface immersive en plein écran',
+        'Paramètres personnalisable'
       ]
     }
   ]

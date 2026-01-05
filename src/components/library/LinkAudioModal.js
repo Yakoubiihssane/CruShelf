@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { X, Headphones, Link } from 'lucide-react';
 import { getUserBooks, linkAudioToBook } from '../../utils/storage';
 import { showToast } from '../ui/ToastContainer';
-import '../../styles/EditBookDetails.css'; // Réutilise le même style
+import '../../styles/EditBookDetails.css'; 
 
 export default function LinkAudioModal({ book, isOpen, onClose, onUpdate }) {
   const [selectedAudioId, setSelectedAudioId] = useState(book.linkedAudioId || '');

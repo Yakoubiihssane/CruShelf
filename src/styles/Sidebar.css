@@ -7,7 +7,7 @@
   opacity: 0;
   visibility: hidden;
   transition: all 0.3s ease;
-  z-index :150;
+  z-index :2000;
 }
 
 .sidebar-overlay.open {
@@ -29,7 +29,7 @@
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
-  z-index: 200;
+  z-index: 2100;
 }
 
 .sidebar.open {

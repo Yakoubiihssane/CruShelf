@@ -10,47 +10,94 @@ import {
   Music
 } from 'lucide-react'
 import * as pdfjsLib from 'pdfjs-dist'
-import { updateBook } from '../../utils/storage'
+import { updateBook, getUserBooks } from '../../utils/storage'
 import { getFileFromIndexedDB } from '../../utils/indexedDB'
 import '../../styles/Reader.css'
 import { showToast } from '../ui/ToastContainer'
+
+// Configuration du worker PDF.js
+pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`
 
 export default function Reader({ book, onClose }) {
   // ----------------- États -----------------
   const [isLoading, setIsLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(book.progress || 1)
   const [totalPages, setTotalPages] = useState(0)
+  const [error, setError] = useState(null)
 
   // Audio states
   const [isPlaying, setIsPlaying] = useState(false)
-  const [currentTime, setCurrentTime] = useState(book.progress || 0)
+  const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
+  const [audioLoaded, setAudioLoaded] = useState(false)
 
   // Refs
   const pdfDocRef = useRef(null)
   const audioRef = useRef(null)
   const lastSavedRef = useRef(0)
+  const isMountedRef = useRef(true)
 
   // ----------------- Chargement initial -----------------
   useEffect(() => {
-    if (book.type === 'pdf') loadPdf()
-    else if (book.type === 'audio') loadAudio()
+    isMountedRef.current = true
+    setIsLoading(true)
+    setError(null)
+
+    const initReader = async () => {
+      try {
+        // Charger le PDF si c'est un PDF
+        if (book.type === 'pdf') {
+          await loadPdf()
+          
+          // Si le livre PDF a un audiobook lié, le charger en parallèle
+          if (book.linkedAudioId) {
+            await loadLinkedAudio(book.linkedAudioId)
+          }
+        }
+        
+        // Charger l'audio standalone
+        else if (book.type === 'audio') {
+          await loadAudio()
+        }
+
+        if (isMountedRef.current) {
+          setIsLoading(false)
+        }
+      } catch (err) {
+        console.error('Erreur initialisation lecteur:', err)
+        if (isMountedRef.current) {
+          setError(err.message || 'Erreur de chargement')
+          setIsLoading(false)
+        }
+      }
+    }
+
+    initReader()
 
     return () => {
-      // Cleanup audio
+      isMountedRef.current = false
       if (audioRef.current) {
         audioRef.current.pause()
-        if (audioRef.current.src) URL.revokeObjectURL(audioRef.current.src)
+        audioRef.current.removeEventListener('loadedmetadata', handleAudioMetadata)
+        audioRef.current.removeEventListener('timeupdate', handleAudioTimeUpdate)
+        audioRef.current.removeEventListener('ended', handleAudioEnded)
+        if (audioRef.current.src) {
+          URL.revokeObjectURL(audioRef.current.src)
+        }
         audioRef.current = null
       }
     }
-  }, [book])
+  }, [book.id])
 
   // ----------------- Sauvegarde automatique -----------------
   useEffect(() => {
-    const interval = setInterval(() => saveProgress(), 5000)
+    const interval = setInterval(() => {
+      if (isMountedRef.current) {
+        saveProgress()
+      }
+    }, 5000)
     return () => clearInterval(interval)
-  }, [currentPage, currentTime])
+  }, [currentPage, currentTime, duration, totalPages])
 
   // ----------------- Statut lecture -----------------
   useEffect(() => {
@@ -61,32 +108,38 @@ export default function Reader({ book, onClose }) {
       })
       showToast('info', 'Bonne lecture !', `Tu commences "${book.titre}"`)
     }
-  }, [book.id])
+  }, [])
 
-  // ----------------- Save Progress -----------------
+  // ----------------- Sauvegarde Progression -----------------
   const saveProgress = () => {
     const now = Date.now()
-    if (now - lastSavedRef.current < 4000) return // éviter spam
+    if (now - lastSavedRef.current < 4000) return
     lastSavedRef.current = now
 
     const updates = { lastReadAt: new Date().toISOString() }
 
-    if (book.type === 'audio') {
+    // Pour les audiobooks ou PDF avec audio lié
+    if (book.type === 'audio' || (book.type === 'pdf' && book.linkedAudioId && audioLoaded)) {
       updates.progress = Math.floor(currentTime)
       const percent = duration > 0 ? (currentTime / duration) * 100 : 0
+      
       if (percent >= 95 && book.status !== 'finished') {
         updates.status = 'finished'
         showToast('success', 'Livre terminé !', `Tu as fini "${book.titre}"`)
       } else if (book.status === 'not_started' && percent > 0) {
         updates.status = 'reading'
       }
-    } else if (book.type === 'pdf') {
+    }
+
+    // Pour les PDF (sans audio ou en plus de l'audio)
+    if (book.type === 'pdf') {
       updates.progress = currentPage
       const percent = totalPages > 0 ? (currentPage / totalPages) * 100 : 0
+      
       if (percent >= 95 && book.status !== 'finished') {
         updates.status = 'finished'
         showToast('success', 'Livre terminé !', `Tu as fini "${book.titre}"`)
-      } else if (book.status === 'not_started' && currentPage >= 1) {
+      } else if (book.status === 'not_started' && currentPage > 1) {
         updates.status = 'reading'
       }
     }
@@ -99,40 +152,48 @@ export default function Reader({ book, onClose }) {
     try {
       const fileData = await getFileFromIndexedDB(book.id)
       if (!fileData?.file) {
-        console.error('PDF manquant pour le livre:', book.id)
-        setIsLoading(false)
-        return
+        throw new Error('Fichier PDF introuvable')
       }
 
       const arrayBuffer = await fileData.file.arrayBuffer()
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
+      
+      if (!isMountedRef.current) return
+
       pdfDocRef.current = pdf
       setTotalPages(pdf.numPages)
 
-      const startPage = Number.isInteger(book.progress) 
-                        && book.progress >= 1
-                        ? book.progress
-                        : 1
+      const startPage = Number.isInteger(book.progress) && book.progress >= 1 ? book.progress : 1
       await renderPdfPage(startPage)
       setCurrentPage(startPage)
-      setIsLoading(false)
     } catch (err) {
       console.error('Erreur chargement PDF:', err)
-      setIsLoading(false)
+      throw new Error('Impossible de charger le PDF')
     }
   }
 
   const renderPdfPage = async (pageNum) => {
-    if (!pdfDocRef.current) return
-    const page = await pdfDocRef.current.getPage(pageNum)
-    const scale = 1.5
-    const viewport = page.getViewport({ scale })
-    const canvas = document.getElementById('pdf-canvas')
-    if (!canvas) return
-    const context = canvas.getContext('2d')
-    canvas.height = viewport.height
-    canvas.width = viewport.width
-    await page.render({ canvasContext: context, viewport }).promise
+    if (!pdfDocRef.current || !isMountedRef.current) return
+    
+    try {
+      const page = await pdfDocRef.current.getPage(pageNum)
+      const scale = 1.5
+      const viewport = page.getViewport({ scale })
+      const canvas = document.getElementById('pdf-canvas')
+      
+      if (!canvas || !isMountedRef.current) return
+      
+      const context = canvas.getContext('2d')
+      canvas.height = viewport.height
+      canvas.width = viewport.width
+      
+      // Nettoyer le canvas avant le rendu
+      context.clearRect(0, 0, canvas.width, canvas.height)
+      
+      await page.render({ canvasContext: context, viewport }).promise
+    } catch (err) {
+      console.error('Erreur rendu page PDF:', err)
+    }
   }
 
   const pdfNext = () => {
@@ -151,44 +212,109 @@ export default function Reader({ book, onClose }) {
     }
   }
 
-  // ----------------- Audio -----------------
+  // ----------------- Audio Handlers -----------------
+  const handleAudioMetadata = () => {
+    if (!audioRef.current || !isMountedRef.current) return
+    setDuration(audioRef.current.duration)
+    setAudioLoaded(true)
+  }
+
+  const handleAudioTimeUpdate = () => {
+    if (!audioRef.current || !isMountedRef.current) return
+    setCurrentTime(audioRef.current.currentTime)
+  }
+
+  const handleAudioEnded = () => {
+    if (!isMountedRef.current) return
+    setIsPlaying(false)
+  }
+
+  // ----------------- Audio standalone -----------------
   const loadAudio = async () => {
     try {
       const fileData = await getFileFromIndexedDB(book.id)
-      if (!fileData?.file) throw new Error('Fichier introuvable')
+      if (!fileData?.file) {
+        throw new Error('Fichier audio introuvable')
+      }
 
       const url = URL.createObjectURL(fileData.file)
       const audio = new Audio(url)
       audioRef.current = audio
 
-      audio.addEventListener('loadedmetadata', () => {
-        setDuration(audio.duration)
-        if (book.progress) audio.currentTime = book.progress
-        setIsLoading(false)
-      })
+      audio.addEventListener('loadedmetadata', handleAudioMetadata)
+      audio.addEventListener('timeupdate', handleAudioTimeUpdate)
+      audio.addEventListener('ended', handleAudioEnded)
 
-      audio.addEventListener('timeupdate', () => setCurrentTime(audio.currentTime))
-      audio.addEventListener('ended', () => setIsPlaying(false))
+      // Restaurer la position si elle existe
+      if (book.progress && book.progress > 0) {
+        audio.currentTime = book.progress
+      }
     } catch (err) {
       console.error('Erreur chargement audio:', err)
-      setIsLoading(false)
+      throw new Error('Impossible de charger l\'audio')
     }
   }
 
+  // ----------------- Audio lié au PDF -----------------
+  const loadLinkedAudio = async (audioId) => {
+    try {
+      const allBooks = getUserBooks()
+      const audioBook = allBooks.find(b => b.id === audioId)
+      
+      if (!audioBook) {
+        console.warn('Audiobook lié introuvable:', audioId)
+        return
+      }
+
+      const fileData = await getFileFromIndexedDB(audioBook.id)
+      if (!fileData?.file) {
+        console.warn('Fichier audio lié introuvable')
+        return
+      }
+
+      const url = URL.createObjectURL(fileData.file)
+      const audio = new Audio(url)
+      audioRef.current = audio
+
+      audio.addEventListener('loadedmetadata', handleAudioMetadata)
+      audio.addEventListener('timeupdate', handleAudioTimeUpdate)
+      audio.addEventListener('ended', handleAudioEnded)
+
+      // Restaurer la position de l'audiobook s'il en a une
+      if (audioBook.progress && audioBook.progress > 0) {
+        audio.currentTime = audioBook.progress
+      }
+
+      showToast('info', 'Audio disponible', `L'audiobook de "${book.titre}" est prêt`)
+    } catch (err) {
+      console.error('Erreur chargement audiobook lié:', err)
+      showToast('error', 'Erreur audio', 'Impossible de charger l\'audiobook lié')
+    }
+  }
+
+  // ----------------- Contrôles Audio -----------------
   const togglePlay = () => {
     if (!audioRef.current) return
-    if (isPlaying) audioRef.current.pause()
-    else audioRef.current.play()
+    
+    if (isPlaying) {
+      audioRef.current.pause()
+    } else {
+      audioRef.current.play().catch(err => {
+        console.error('Erreur lecture audio:', err)
+        showToast('error', 'Erreur', 'Impossible de lire l\'audio')
+      })
+    }
     setIsPlaying(!isPlaying)
   }
 
   const skip = (seconds) => {
     if (!audioRef.current) return
-    audioRef.current.currentTime += seconds
+    const newTime = audioRef.current.currentTime + seconds
+    audioRef.current.currentTime = Math.max(0, Math.min(newTime, duration))
   }
 
   const handleProgressClick = (e) => {
-    if (!audioRef.current) return
+    if (!audioRef.current || !duration) return
     const rect = e.currentTarget.getBoundingClientRect()
     const percent = (e.clientX - rect.left) / rect.width
     audioRef.current.currentTime = percent * duration
@@ -203,7 +329,9 @@ export default function Reader({ book, onClose }) {
 
   const handleClose = () => {
     saveProgress()
-    audioRef.current?.pause()
+    if (audioRef.current) {
+      audioRef.current.pause()
+    }
     onClose()
   }
 
@@ -212,7 +340,7 @@ export default function Reader({ book, onClose }) {
     <div className="reader-container">
       {/* Header */}
       <div className="reader-header">
-        <button className="reader-back" onClick={handleClose}>
+        <button className="reader-back" onClick={handleClose} aria-label="Retour">
           <ArrowLeft size={20} /> Retour
         </button>
 
@@ -222,17 +350,20 @@ export default function Reader({ book, onClose }) {
         </div>
 
         <div className="reader-progress-text">
-          {book.type === 'audio' 
+          {book.type === 'audio'
             ? `${formatTime(currentTime)} / ${formatTime(duration)}`
-            : `${currentPage} / ${totalPages}`
+            : book.type === 'pdf' && audioLoaded
+            ? `Page ${currentPage}/${totalPages} • ${formatTime(currentTime)}/${formatTime(duration)}`
+            : `Page ${currentPage} / ${totalPages}`
           }
         </div>
       </div>
 
       {/* Contenu */}
       <div className="reader-content">
+        {/* Loading */}
         {isLoading && (
-          <div style={{ color: 'white', textAlign: 'center' }}>
+          <div style={{ color: 'white', textAlign: 'center', padding: '2rem' }}>
             <div className="spinner" style={{
               width: '50px',
               height: '50px',
@@ -246,32 +377,53 @@ export default function Reader({ book, onClose }) {
           </div>
         )}
 
+        {/* Error */}
+        {error && !isLoading && (
+          <div style={{ color: '#ff6b6b', textAlign: 'center', padding: '2rem' }}>
+            <p style={{ fontSize: '1.2rem', marginBottom: '0.5rem' }}>❌ Erreur</p>
+            <p>{error}</p>
+          </div>
+        )}
+
         {/* PDF */}
-        {book.type === 'pdf' && !isLoading && (
+        {book.type === 'pdf' && !isLoading && !error && (
           <>
             <div className="pdf-reader">
               <canvas id="pdf-canvas" className="pdf-page-canvas"></canvas>
             </div>
             <div className="reader-nav reader-nav-left">
-              <button className="reader-nav-btn" onClick={pdfPrev} disabled={currentPage <= 1}>
+              <button 
+                className="reader-nav-btn" 
+                onClick={pdfPrev} 
+                disabled={currentPage <= 1}
+                aria-label="Page précédente"
+              >
                 <ChevronLeft size={24} />
               </button>
             </div>
             <div className="reader-nav reader-nav-right">
-              <button className="reader-nav-btn" onClick={pdfNext} disabled={currentPage >= totalPages}>
+              <button 
+                className="reader-nav-btn" 
+                onClick={pdfNext} 
+                disabled={currentPage >= totalPages}
+                aria-label="Page suivante"
+              >
                 <ChevronRight size={24} />
               </button>
             </div>
           </>
         )}
 
-        {/* AUDIO */}
-        {book.type === 'audio' && !isLoading && (
+        {/* Audio standalone */}
+        {book.type === 'audio' && !isLoading && !error && (
           <div className="audio-player">
             <div className="audio-cover">
               {book.couverture 
                 ? <img src={book.couverture} alt={book.titre} /> 
-                : <div className="audio-cover-placeholder"><Music size={80} style={{ color: 'seashell' }} /></div>}
+                : <div className="audio-cover-placeholder">
+                    <Music size={80} style={{ color: 'seashell' }} />
+                  </div>
+              }
             </div>
 
             <div className="audio-info">
@@ -282,7 +434,10 @@ export default function Reader({ book, onClose }) {
             <div className="audio-controls">
               <div className="audio-progress" onClick={handleProgressClick}>
                 <div className="audio-progress-bar">
-                  <div className="audio-progress-fill" style={{ width: `${(currentTime / duration) * 100}%` }}></div>
+                  <div 
+                    className="audio-progress-fill" 
+                    style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
+                  ></div>
                 </div>
                 <div className="audio-time">
                   <span>{formatTime(currentTime)}</span>
@@ -291,12 +446,71 @@ export default function Reader({ book, onClose }) {
               </div>
 
               <div className="audio-buttons">
-                <button className="audio-btn" onClick={() => skip(-15)}><SkipBack size={24} /></button>
-                <button className="audio-btn audio-btn-play" onClick={togglePlay}>
+                <button 
+                  className="audio-btn" 
+                  onClick={() => skip(-15)}
+                  aria-label="Reculer de 15 secondes"
+                >
+                  <SkipBack size={24} />
+                </button>
+                <button 
+                  className="audio-btn audio-btn-play" 
+                  onClick={togglePlay}
+                  aria-label={isPlaying ? 'Pause' : 'Lecture'}
+                >
                   {isPlaying ? <Pause size={32} /> : <Play size={32} />}
                 </button>
-                <button className="audio-btn" onClick={() => skip(15)}><SkipForward size={24} /></button>
+                <button 
+                  className="audio-btn" 
+                  onClick={() => skip(15)}
+                  aria-label="Avancer de 15 secondes"
+                >
+                  <SkipForward size={24} />
+                </button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Mini Audio Player flottant (pour PDF avec audio lié) */}
+        {book.type === 'pdf' && audioLoaded && !isLoading && !error && (
+          <div className="mini-audio-player">
+            <div className="mini-audio-info">
+              <Music size={20} />
+              <span className="mini-audio-time">
+                {formatTime(currentTime)} / {formatTime(duration)}
+              </span>
+            </div>
+            
+            <div className="mini-audio-controls">
+              <button 
+                className="mini-audio-btn" 
+                onClick={() => skip(-15)}
+                aria-label="Reculer de 15 secondes"
+              >
+                <SkipBack size={18} />
+              </button>
+              <button 
+                className="mini-audio-btn mini-audio-play" 
+                onClick={togglePlay}
+                aria-label={isPlaying ? 'Pause' : 'Lecture'}
+              >
+                {isPlaying ? <Pause size={20} /> : <Play size={20} />}
+              </button>
+              <button 
+                className="mini-audio-btn" 
+                onClick={() => skip(15)}
+                aria-label="Avancer de 15 secondes"
+              >
+                <SkipForward size={18} />
+              </button>
+            </div>
+
+            <div className="mini-audio-progress" onClick={handleProgressClick}>
+              <div 
+                className="mini-audio-progress-fill" 
+                style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
+              ></div>
             </div>
           </div>
         )}
