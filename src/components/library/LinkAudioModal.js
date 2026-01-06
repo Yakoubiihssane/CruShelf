@@ -1,32 +1,33 @@
-import { useState } from 'react';
-import { X, Headphones, Link } from 'lucide-react';
-import { getUserBooks, linkAudioToBook } from '../../utils/storage';
-import { showToast } from '../ui/ToastContainer';
-import '../../styles/EditBookDetails.css'; 
+import { useState } from 'react'
+import { X, Headphones, Link } from 'lucide-react'
+import { getUserBooks, linkAudioToBook } from '../../utils/storage'
+import { showToast } from '../ui/ToastContainer'
+import '../../styles/EditBookDetails.css' 
 
 export default function LinkAudioModal({ book, isOpen, onClose, onUpdate }) {
-  const [selectedAudioId, setSelectedAudioId] = useState(book.linkedAudioId || '');
+  const [selectedAudioId, setSelectedAudioId] = useState(book.linkedAudioId || '')
   
-  if (!isOpen) return null;
+  if (!isOpen) return null
 
   // Récupérer tous les audiobooks
-  const allBooks = getUserBooks();
-  const audiobooks = allBooks.filter(b => b.type === 'audio');
+  const allBooks = getUserBooks()
+  const audiobooks = allBooks.filter(b => b.type === 'audio')
 
+  // Fonction pour lier un audiobook
   const handleLink = () => {
     if (!selectedAudioId) {
-      showToast('error', 'Erreur', 'Sélectionne un audiobook');
-      return;
+      showToast('error', 'Erreur', 'Sélectionne un audiobook')
+      return
     }
 
-    const result = linkAudioToBook(book.id, selectedAudioId);
+    const result = linkAudioToBook(book.id, selectedAudioId)
     
     if (result.success) {
-      showToast('success', 'Audiobook lié !', 'Tu pourras écouter en lisant');
-      if (onUpdate) onUpdate();
-      onClose();
+      showToast('success', 'Audiobook lié !', 'Tu pourras écouter en lisant')
+      if (onUpdate) onUpdate()
+      onClose()
     }
-  };
+  }
 
   return (
     <div className="edit-modal-overlay" onClick={onClose}>
@@ -100,5 +101,5 @@ export default function LinkAudioModal({ book, isOpen, onClose, onUpdate }) {
         </div>
       </div>
     </div>
-  );
+  )
 }

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import Toast from './Toast'
 
-let toastId = 0
-let addToastCallback = null
+// Variables globales
+let toastId = 0 // Un compteur pour donner un ID unique à chaque toast
+let addToastCallback = null // Une fonction qui sera initialisée dans le composant pour ajouter un toast à l’état
 
 export const showToast = (type, title, message) => {
   if (addToastCallback) {

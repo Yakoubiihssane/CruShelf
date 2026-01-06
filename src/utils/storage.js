@@ -193,7 +193,7 @@ export const addGoal = (goal) => {
   const newGoal = {
     id: 'goal_' + Date.now(),
     ...goal,
-    current: 0,
+    current: 0, // Progression
     createdAt: new Date().toISOString()
   }
 
@@ -241,10 +241,11 @@ export const updateGoalProgress = () => {
   
   if (userIndex === -1) return
 
-  // Calculer la progression de chaque objectif pour savoir combien de livre ont été lus
+  // Les livres qui ont été lus
   const finishedBooks = currentUser.library.filter(b => b.status === 'finished')
   const now = new Date()
 
+  // Nombre de livres finis dans la période définie par l’objectif
   users[userIndex].goals.forEach(goal => {
     if (goal.type !== 'books_read') return
 
@@ -273,7 +274,6 @@ export const linkAudioToBook = (bookId, audioBookId) => {
   if (userIndex === -1) return { success: false }
 
   const bookIndex = users[userIndex].library.findIndex(b => b.id === bookId)
-  
   if (bookIndex === -1) return { success: false }
 
   // .linkedAudioId est une nouvelle propriété qu’on crée pour ce livre

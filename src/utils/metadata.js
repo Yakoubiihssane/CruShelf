@@ -11,7 +11,7 @@ GlobalWorkerOptions.workerSrc = pdfWorker
 // Lire un PDF (seulement le nbr de pages)
 export function lirePdf(fichier) {
     return fichier.arrayBuffer() // Convertit en ArrayBuffer, format binaire nécessaire pour PDF.js
-    .then(buffer => getDocument({ data: buffer }).promise) // Charge le PDF en mémoire via PDF.js
+    .then(buffer => getDocument({ data: buffer }).promise) // Passer le buffer PDF.js
     .then(pdf => {
         console.log(`PDF chargé: ${fichier.name}, ${pdf.numPages} pages`)
         return { nombreDePages: pdf.numPages }
@@ -38,10 +38,11 @@ export function lireAudio(fichier) {
     })
 }
 
-// Convertir en Base64
+// Convertir en Base64 pour passer le file au naviateur
 export function convertirEnBase64(fichier) {
     return new Promise((resolve, reject) => {
-        const reader = new FileReader() // FileReader est une API JS pour lire des fichiers locaux
+        const reader = new FileReader() // FileReader est une API JS pour lire des fichiers locaux. Elle permet de récupérer le contenu en texte, ArrayBuffer ou Base64
+        reader.readAsDataURL(fichier) // Lit le fichier en Base64
         reader.onload = () => {
             console.log(`Fichier converti en Base64: ${fichier.name}`)
             resolve(reader.result)
@@ -50,7 +51,6 @@ export function convertirEnBase64(fichier) {
             console.error('Erreur conversion Base64:', err)
             reject(err)
         }
-        reader.readAsDataURL(fichier) // Lit le fichier et retourne un Data URL
     })
 }
 

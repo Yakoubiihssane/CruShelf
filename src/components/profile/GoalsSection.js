@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { Target, Plus, Trash2, CheckCircle } from 'lucide-react';
-import { getUserGoals, addGoal, deleteGoal, updateGoalProgress } from '../../utils/storage';
-import { showToast } from '../ui/ToastContainer';
-import '../../styles/Statistics.css';
+import { useState } from 'react'
+import { Target, Plus, Trash2, CheckCircle } from 'lucide-react'
+import { getUserGoals, addGoal, deleteGoal, updateGoalProgress } from '../../utils/storage'
+import { showToast } from '../ui/ToastContainer'
+import '../../styles/Statistics.css'
 
 function GoalModal({ isOpen, onClose, onSave }) {
   const [formData, setFormData] = useState({
@@ -10,16 +10,16 @@ function GoalModal({ isOpen, onClose, onSave }) {
     target: '',
     type: 'books_read',
     period: 'monthly'
-  });
+  })
 
-  if (!isOpen) return null;
+  if (!isOpen) return null
 
   const handleSubmit = (e) => {
-    e.preventDefault();
+    e.preventDefault()
     
     if (!formData.name || !formData.target) {
-      showToast('error', 'Erreur', 'Remplis tous les champs');
-      return;
+      showToast('error', 'Erreur', 'Remplis tous les champs')
+      return
     }
 
     onSave({
@@ -27,13 +27,15 @@ function GoalModal({ isOpen, onClose, onSave }) {
       target: parseInt(formData.target),
       type: formData.type,
       period: formData.period
-    });
+    })
 
-    setFormData({ name: '', target: '', type: 'books_read', period: 'monthly' });
-  };
+    // Réinitialise le formulaire après sauvegarde
+    setFormData({ name: '', target: '', type: 'books_read', period: 'monthly' })
+  }
 
   return (
     <div className="goal-modal-overlay" onClick={onClose}>
+      {/* Empêche le clic sur le contenu de fermer le modal */}
       <div className="goal-modal-content" onClick={(e) => e.stopPropagation()}>
         <h2 className="goal-modal-title">
           <Target size={24} />
@@ -95,47 +97,47 @@ function GoalModal({ isOpen, onClose, onSave }) {
         </form>
       </div>
     </div>
-  );
+  )
 }
 
 export default function GoalsSection({ onUpdate }) {
-  const [showModal, setShowModal] = useState(false);
-  const goals = getUserGoals();
+  const [showModal, setShowModal] = useState(false)
+  const goals = getUserGoals()
 
   const handleAddGoal = (goalData) => {
-    const result = addGoal(goalData);
+    const result = addGoal(goalData)
     
     if (result.success) {
-      showToast('success', 'Objectif créé !', `Ton objectif "${goalData.name}" a été ajouté`);
-      setShowModal(false);
-      updateGoalProgress();
-      if (onUpdate) onUpdate();
+      showToast('success', 'Objectif créé !', `Ton objectif "${goalData.name}" a été ajouté`)
+      setShowModal(false)
+      updateGoalProgress()
+      if (onUpdate) onUpdate()
     }
-  };
+  }
 
   const handleDeleteGoal = (goalId) => {
     if (window.confirm('Supprimer cet objectif ?')) {
-      const result = deleteGoal(goalId);
+      const result = deleteGoal(goalId)
       
       if (result.success) {
-        showToast('success', 'Objectif supprimé');
-        if (onUpdate) onUpdate();
+        showToast('success', 'Objectif supprimé')
+        if (onUpdate) onUpdate()
       }
     }
-  };
+  }
 
   const getPeriodLabel = (period) => {
     const labels = {
       monthly: 'Ce mois',
       yearly: 'Cette année',
       custom: 'Personnalisé'
-    };
-    return labels[period] || period;
-  };
+    }
+    return labels[period] || period
+  }
 
   const getProgressPercentage = (current, target) => {
-    return Math.min(Math.round((current / target) * 100), 100);
-  };
+    return Math.min(Math.round((current / target) * 100), 100)
+  }
 
   return (
     <div className="goals-section">
@@ -167,8 +169,8 @@ export default function GoalsSection({ onUpdate }) {
       ) : (
         <div className="goals-list">
           {goals.map(goal => {
-            const percentage = getProgressPercentage(goal.current, goal.target);
-            const isCompleted = percentage >= 100;
+            const percentage = getProgressPercentage(goal.current, goal.target)
+            const isCompleted = percentage >= 100
 
             return (
               <div 
@@ -209,7 +211,7 @@ export default function GoalsSection({ onUpdate }) {
                   </div>
                 </div>
               </div>
-            );
+            )
           })}
         </div>
       )}
@@ -220,5 +222,5 @@ export default function GoalsSection({ onUpdate }) {
         onSave={handleAddGoal}
       />
     </div>
-  );
+  )
 }

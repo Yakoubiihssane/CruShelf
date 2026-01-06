@@ -52,7 +52,7 @@ export default function Home() {
         setCurrentView('books')
     }
 
-    // Rafraichir la page quand un livre est ajouter depuis FileUpload
+    // Rafraichir la page quand un audiobook est ajouter depuis FileUpload
     const handleAudioBookAdded = () => {
         // Récupérer l'utilisateur à jour
         const user = getCurrentUser()

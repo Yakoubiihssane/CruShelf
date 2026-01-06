@@ -32,12 +32,13 @@ export default function Reader({ book, onClose }) {
   const [audioLoaded, setAudioLoaded] = useState(false)
 
   // Refs
-  const pdfDocRef = useRef(null)
-  const audioRef = useRef(null)
-  const lastSavedRef = useRef(0)
-  const isMountedRef = useRef(true)
+  const pdfDocRef = useRef(null) // Stocke le pdf chargé
+  const audioRef = useRef(null) // Stocke l’objet Audio
+  const lastSavedRef = useRef(0) // Permet de savoir quand la dernière sauvegarde de progression a été faite
+  const isMountedRef = useRef(true) // Sert à savoir si le composant est encore monté
 
   // ----------------- Chargement initial -----------------
+  // À chaque nouveau livre (book.id)
   useEffect(() => {
     isMountedRef.current = true
     setIsLoading(true)
@@ -74,17 +75,20 @@ export default function Reader({ book, onClose }) {
 
     initReader()
 
+    // Cleanup
     return () => {
       isMountedRef.current = false
+      // Si un audio est en train de jouer
       if (audioRef.current) {
         audioRef.current.pause()
         audioRef.current.removeEventListener('loadedmetadata', handleAudioMetadata)
         audioRef.current.removeEventListener('timeupdate', handleAudioTimeUpdate)
         audioRef.current.removeEventListener('ended', handleAudioEnded)
+        // Si l’audio avait un URL temporaire créé avec URL.createObjectURL
         if (audioRef.current.src) {
           URL.revokeObjectURL(audioRef.current.src)
         }
-        audioRef.current = null
+        audioRef.current = null // On vide la référence à l’audio
       }
     }
   }, [book.id])
@@ -111,8 +115,10 @@ export default function Reader({ book, onClose }) {
   }, [])
 
   // ----------------- Sauvegarde Progression -----------------
+  // Appeler à la fermeture du lecteur
   const saveProgress = () => {
     const now = Date.now()
+    // Vérifie si 4 sec se sont écoulées depuis la dernière sauvegarde
     if (now - lastSavedRef.current < 4000) return
     lastSavedRef.current = now
 
@@ -131,7 +137,7 @@ export default function Reader({ book, onClose }) {
       }
     }
 
-    // Pour les PDF (sans audio ou en plus de l'audio)
+    // Pour les PDF (sans audio)
     if (book.type === 'pdf') {
       updates.progress = currentPage
       const percent = totalPages > 0 ? (currentPage / totalPages) * 100 : 0
@@ -172,24 +178,28 @@ export default function Reader({ book, onClose }) {
     }
   }
 
+  // Rend la page sur un <canvas>
   const renderPdfPage = async (pageNum) => {
     if (!pdfDocRef.current || !isMountedRef.current) return
     
     try {
       const page = await pdfDocRef.current.getPage(pageNum)
-      const scale = 1.5
+      // Créer le viewport (définit la taille et l’échelle d’affichage de la page)
+      const scale = 1.5 // Agrandit la page
       const viewport = page.getViewport({ scale })
       const canvas = document.getElementById('pdf-canvas')
       
       if (!canvas || !isMountedRef.current) return
       
-      const context = canvas.getContext('2d')
+      // On ajuste sa largeur et sa hauteur pour correspondre à la page PDF
+      const context = canvas.getContext('2d') // Context est l’outil de dessin pour le canvas
       canvas.height = viewport.height
       canvas.width = viewport.width
       
-      // Nettoyer le canvas avant le rendu
+      // Nettoyer le canvas avant le rendu de la nouvelle page
       context.clearRect(0, 0, canvas.width, canvas.height)
       
+      // La page va être rendu avec le context et les dimensions voulus 
       await page.render({ canvasContext: context, viewport }).promise
     } catch (err) {
       console.error('Erreur rendu page PDF:', err)
@@ -213,17 +223,20 @@ export default function Reader({ book, onClose }) {
   }
 
   // ----------------- Audio Handlers -----------------
+  // Quand l’audio charge ses métadonnées
   const handleAudioMetadata = () => {
     if (!audioRef.current || !isMountedRef.current) return
     setDuration(audioRef.current.duration)
     setAudioLoaded(true)
   }
 
+  // À chaque changement du temps de lecture (progression)
   const handleAudioTimeUpdate = () => {
     if (!audioRef.current || !isMountedRef.current) return
     setCurrentTime(audioRef.current.currentTime)
   }
 
+  // Quand l’audio arrive à la fin
   const handleAudioEnded = () => {
     if (!isMountedRef.current) return
     setIsPlaying(false)
@@ -293,6 +306,7 @@ export default function Reader({ book, onClose }) {
   }
 
   // ----------------- Contrôles Audio -----------------
+  // Gérer le bouton lecture/pause
   const togglePlay = () => {
     if (!audioRef.current) return
     
@@ -307,19 +321,26 @@ export default function Reader({ book, onClose }) {
     setIsPlaying(!isPlaying)
   }
 
+  // Avancer ou reculer l’audio de quelques secondes
   const skip = (seconds) => {
     if (!audioRef.current) return
     const newTime = audioRef.current.currentTime + seconds
     audioRef.current.currentTime = Math.max(0, Math.min(newTime, duration))
   }
 
+  // Permettre à l’utilisateur de cliquer sur la barre de progression
   const handleProgressClick = (e) => {
     if (!audioRef.current || !duration) return
+    // Donne les dimensions et la position du rectangle de cet élément dans la page
     const rect = e.currentTarget.getBoundingClientRect()
     const percent = (e.clientX - rect.left) / rect.width
+    // e.clientX => position X du clic dans la fenêtre
+    // e.clientX - rect.left => distance depuis le début de la barre
+    // On divise par rect.width => on obtient le pourcentage du clic sur la barre
     audioRef.current.currentTime = percent * duration
   }
 
+  // Afficher le temps en mm:ss dans l’UI
   const formatTime = (seconds) => {
     if (!seconds || isNaN(seconds)) return '0:00'
     const mins = Math.floor(seconds / 60)

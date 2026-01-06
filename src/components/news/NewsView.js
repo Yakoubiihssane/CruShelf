@@ -7,7 +7,7 @@ export default function NewsView() {
       id: 1,
       type: 'new',
       date: '23 Décembre 2024',
-      title: 'Lancement de CruShelf ! 🎉',
+      title: 'Lancement de CruShelf !',
       description: 'Bienvenue dans ta nouvelle bibliothèque personnelle ! CruShelf est maintenant disponible avec toutes les fonctionnalités essentielles.',
       features: [
         'Gestion complète de ta bibliothèque (livres & audiobooks)',

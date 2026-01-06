@@ -1,17 +1,17 @@
-import { Calendar, BarChart3, Book, Heart, Clock } from 'lucide-react';
-import { getUserBooks, updateGoalProgress } from '../../utils/storage';
-import StatisticsCharts from './StatisticsCharts';
-import GoalsSection from './GoalsSection';
-import { useEffect } from 'react';
-import '../../styles/ProfileView.css';
-import '../../styles/Statistics.css';
+import { Calendar, BarChart3, Book, Heart, Clock } from 'lucide-react'
+import { getUserBooks, updateGoalProgress } from '../../utils/storage'
+import StatisticsCharts from './StatisticsCharts'
+import GoalsSection from './GoalsSection'
+import { useEffect } from 'react'
+import '../../styles/ProfileView.css'
+import '../../styles/Statistics.css'
 
 export default function ProfileView({ user, onUpdate }) {
-  const allBooks = getUserBooks();
+  const allBooks = getUserBooks()
 
   // Mettre à jour les objectifs à chaque affichage
   useEffect(() => {
-    updateGoalProgress();
+    updateGoalProgress()
   }, [])
 
   // Calculer les statistiques
@@ -20,10 +20,10 @@ export default function ProfileView({ user, onUpdate }) {
     finished: allBooks.filter(b => b.status === 'finished').length,
     reading: allBooks.filter(b => b.status === 'reading').length,
     favorites: allBooks.filter(b => b.rating === 'heart').length,
-  };
+  }
 
   // Obtenir l'initiale du nom d'utilisateur
-  const userInitial = user.username.charAt(0).toUpperCase();
+  const userInitial = user.username.charAt(0).toUpperCase()
 
   return (
     <div className="profile-container">
@@ -101,5 +101,5 @@ export default function ProfileView({ user, onUpdate }) {
       {/* Graphiques */}
       <StatisticsCharts books={allBooks} />
     </div>
-  );
+  )
 }

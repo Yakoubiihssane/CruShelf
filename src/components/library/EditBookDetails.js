@@ -51,6 +51,7 @@ export default function EditBookDetails({ book, isOpen, onClose, onUpdate }) {
 
     // Convertir en base64
     const reader = new FileReader()
+    reader.readAsDataURL(file)
     reader.onload = (e) => {
       setNewCover(e.target.result)
       setFormData(prev => ({
@@ -58,7 +59,6 @@ export default function EditBookDetails({ book, isOpen, onClose, onUpdate }) {
         couverture: e.target.result
       }))
     }
-    reader.readAsDataURL(file)
   }
 
   const validateForm = () => {

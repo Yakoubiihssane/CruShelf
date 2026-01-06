@@ -75,7 +75,6 @@ export default function FileUpload({ onBookAdded, onAudioBookAdded }) {
     function handleFetchMetadata() {
         if (!titreUtilisateur || !auteurUtilisateur) {
             setErreur("Veuillez saisir le titre et l'auteur.")
-            showToast('error', 'Erreur', 'Titre et auteur requis')
             return
         }
 
@@ -90,13 +89,11 @@ export default function FileUpload({ onBookAdded, onAudioBookAdded }) {
                     showToast('success', 'Infos trouvées', 'Les métadonnées ont été ajoutées au livre')
                 } else {
                     setErreur("Aucune donnée trouvée sur Open Library pour ce livre.")
-                    showToast('info', 'Aucune info', 'Aucune métadonnée trouvée')
                 }
             })
             .catch(err => {
                 console.error("Erreur API OpenLibrary :", err)
                 setErreur("Erreur lors de la recherche.")
-                showToast('error', 'Erreur', 'Impossible de récupérer les métadonnées')
             })
             .finally(() => setRecherche(false))
     }
@@ -105,7 +102,6 @@ export default function FileUpload({ onBookAdded, onAudioBookAdded }) {
     async function handleSaveToLibrary() {
         if (!infosFichier.titre || !infosFichier.auteur) {
             setErreur("Veuillez chercher les métadonnées avant de sauvegarder.")
-            showToast('error', 'Erreur', 'Titre et auteur requis')
             return
         }
 

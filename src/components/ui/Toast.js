@@ -5,6 +5,7 @@ import '../../styles/Toast.css'
 export default function Toast({ type = 'success', title, message, duration = 3000, onClose }) {
   const [isExiting, setIsExiting] = useState(false)
 
+  // Fermeture automatique
   useEffect(() => {
     const timer = setTimeout(() => {
       handleClose()

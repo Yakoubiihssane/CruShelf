@@ -3,7 +3,7 @@ import { getUsers, saveUsers, usernameExists, emailExists } from './storage'
 // Générer un ID unique pour chaque utilisateur
 const generateId = () => 'user_' + Date.now()
 
-// Hasher le mot de passe en Base64
+// Encoder le mot de passe en Base64 (simuler un hashage)
 const hashPassword = (pwd) => {
     try {
         return btoa(pwd)
@@ -46,11 +46,7 @@ export const registerUser = (username, email, pwd) => {
         return { success: false, error: 'Cet email est déjà utilisé' }
     }
 
-    // Construire l'objet utilisateur
     const hashedPwd = hashPassword(pwd)
-    if (!hashedPwd) {
-        return { success: false, error: 'Erreur lors du hash du mot de passe' }
-    }
 
     const newUser = {
         id: generateId(),

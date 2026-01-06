@@ -6,7 +6,7 @@ export default function ProtectedRoute({ children }) {
 
   // Pas connecté => login
   if (!user) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/login"/>
   }
 
   // Connecté => accès autorisé

@@ -1,6 +1,6 @@
-import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { TrendingUp, PieChart as PieChartIcon } from 'lucide-react';
-import '../../styles/Statistics.css';
+import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { TrendingUp, PieChart as PieChartIcon, Star } from 'lucide-react'
+import '../../styles/Statistics.css'
 
 export default function StatisticsCharts({ books }) {
   // Données pour le graphique de statut
@@ -9,7 +9,7 @@ export default function StatisticsCharts({ books }) {
     { name: 'En cours', value: books.filter(b => b.status === 'reading').length, color: '#A8857E' },
     { name: 'Terminés', value: books.filter(b => b.status === 'finished').length, color: '#4CAF50' },
     { name: 'Abandonnés', value: books.filter(b => b.status === 'abandoned').length, color: '#ff6b6b' }
-  ].filter(item => item.value > 0);
+  ].filter(item => item.value > 0)
 
   // Données pour le graphique de notes
   const ratingData = [
@@ -18,34 +18,35 @@ export default function StatisticsCharts({ books }) {
     { name: '😐 Neutre', value: books.filter(b => b.rating === 'neutral').length, color: '#FFA726' },
     { name: '😕 Pas trop', value: books.filter(b => b.rating === 'meh').length, color: '#FF7043' },
     { name: '❌ Big No', value: books.filter(b => b.rating === 'no').length, color: '#F44336' }
-  ].filter(item => item.value > 0);
+  ].filter(item => item.value > 0)
 
   // Données pour les livres lus par mois (6 derniers mois)
   const getMonthlyData = () => {
-    const months = [];
-    const now = new Date();
+    const months = []
+    const now = new Date()
     
     for (let i = 5; i >= 0; i--) {
-      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const monthName = date.toLocaleDateString('fr-FR', { month: 'short' });
+      // Générer la date du premier jour de chaque mois pour les 6 derniers
+      const date = new Date(now.getFullYear(), now.getMonth() - i, 1)
+      const monthName = date.toLocaleDateString('fr-FR', { month: 'short' })
       
       const booksInMonth = books.filter(book => {
-        if (!book.lastReadAt || book.status !== 'finished') return false;
-        const bookDate = new Date(book.lastReadAt);
+        if (!book.lastReadAt || book.status !== 'finished') return false
+        const bookDate = new Date(book.lastReadAt)
         return bookDate.getMonth() === date.getMonth() && 
-               bookDate.getFullYear() === date.getFullYear();
-      }).length;
+               bookDate.getFullYear() === date.getFullYear()
+      }).length
 
       months.push({
         month: monthName,
         livres: booksInMonth
-      });
+      })
     }
 
-    return months;
-  };
+    return months
+  }
 
-  const monthlyData = getMonthlyData();
+  const monthlyData = getMonthlyData()
 
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
@@ -60,10 +61,10 @@ export default function StatisticsCharts({ books }) {
             {payload[0].name}: {payload[0].value}
           </p>
         </div>
-      );
+      )
     }
-    return null;
-  };
+    return null
+  }
 
   return (
     <div className="statistics-section">
@@ -83,14 +84,16 @@ export default function StatisticsCharts({ books }) {
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
                 <Pie
-                  data={statusData}
+                  data={statusData} // Les données à afficher
                   cx="50%"
                   cy="50%"
+                  // Pas de ligne de liaison, le label sera directement sur la part
                   labelLine={false}
+                  // Fonction pour afficher le nom de la catégorie et la fraction de la part sur chaque part
                   label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
-                  outerRadius={80}
-                  fill="#8884d8"
-                  dataKey="value"
+                  outerRadius={80} // Rayon externe
+                  fill="#8884d8" // Couleur par défaut si pas de Cell
+                  dataKey="value" // Nombre de livres par statut
                 >
                   {statusData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
@@ -106,20 +109,24 @@ export default function StatisticsCharts({ books }) {
         {ratingData.length > 0 && (
           <div className="chart-card">
             <h3 className="chart-title">
-              ⭐ Répartition par note
+              <Star size={18} /> Répartition par note
             </h3>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={ratingData}>
+                {/* Ajoute une grille derrière les barres */}
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
                 <XAxis 
-                  dataKey="name" 
+                  dataKey="name"  // Utilise la propriété name pour l’axe X
+                  // Personnalise la couleur et la taille des textes de l’axe X
                   stroke="var(--text-tertiary)"
                   tick={{ fill: 'var(--text-tertiary)', fontSize: 12 }}
                 />
                 <YAxis 
+                  // Personnalise la couleur et la taille des textes de l’axe Y
                   stroke="var(--text-tertiary)"
                   tick={{ fill: 'var(--text-tertiary)' }}
                 />
+                {/* Quand tu passes la souris sur une barre, ça affiche le Tooltip personnalisé qu’on a défini */}
                 <Tooltip content={<CustomTooltip />} />
                 <Bar dataKey="value" radius={[8, 8, 0, 0]}>
                   {ratingData.map((entry, index) => (
@@ -155,5 +162,5 @@ export default function StatisticsCharts({ books }) {
         </div>
       </div>
     </div>
-  );
+  )
 }

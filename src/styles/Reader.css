@@ -81,6 +81,7 @@
   padding: 2rem;
   margin-top: 0;
   overflow: hidden;
+  overflow-y: auto;
 }
 
 /* Spinner de chargement */
@@ -272,6 +273,7 @@
 
 /* Audio Player (standalone) */
 .audio-player {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -280,6 +282,7 @@
   padding: 2rem;
   max-width: 600px;
   width: 100%;
+  z-index: 1100;
 }
 
 .audio-cover {

@@ -23,6 +23,7 @@ export default function BookDetails({ book, isOpen, onClose, onUpdate, onRead })
 
     const [isLinkAudioOpen, setIsLinkAudioOpen] = useState(false);
 
+    // Deux hooks qui écoutent chacun une propriété spécifique du livre
     useEffect(() => {
         setStatus(book.status)
     }, [book.status])
@@ -53,7 +54,7 @@ export default function BookDetails({ book, isOpen, onClose, onUpdate, onRead })
         setStatus(newStatus)
         const result = updateBook(book.id, { status: newStatus })
         if (result.success && onUpdate) {
-        onUpdate()
+            onUpdate()
         }
     }
 
@@ -61,7 +62,7 @@ export default function BookDetails({ book, isOpen, onClose, onUpdate, onRead })
         setRating(newRating)
         const result = updateBook(book.id, { rating: newRating })
         if (result.success && onUpdate) {
-        onUpdate()
+            onUpdate()
         }
     }
 
@@ -69,7 +70,7 @@ export default function BookDetails({ book, isOpen, onClose, onUpdate, onRead })
         if (window.confirm(`Êtes-vous sûr de vouloir supprimer "${book.titre}" ?`)) {
             const result = deleteBook(book.id)
             if (result.success) {
-                if (onUpdate) onUpdate()
+                if (onUpdate) onUpdate() // Callback pour rafraîchir la liste de livres après suppression
                 onClose()
             }
         }
