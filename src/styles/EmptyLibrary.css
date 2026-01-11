@@ -1,3 +1,4 @@
+/* ===== EMPTY LIBRARY ===== */
 .empty-library {
     display: flex;
     flex-direction: column;
@@ -8,18 +9,16 @@
     min-height: 400px;
 }
 
-/* Titre */
 .empty-library-title {
-    font-size: 2rem;
+    font-size: clamp(1.5rem, 5vw, 2rem);
     font-weight: 700;
     color: #0A2540;
     margin-bottom: 1rem;
     letter-spacing: -0.02em;
 }
 
-/* Sous-titre */
 .empty-library-subtitle {
-    font-size: 1.125rem;
+    font-size: clamp(1rem, 3vw, 1.125rem);
     color: #2B2F33;
     opacity: 0.8;
     line-height: 1.6;
@@ -27,7 +26,6 @@
     margin-bottom: 2rem;
 }
 
-/* Bouton principal */
 .btn-add-book {
     display: inline-flex;
     align-items: center;
@@ -38,10 +36,12 @@
     border-radius: 0.875rem;
     color: white;
     font-weight: 600;
-    font-size: 1.125rem;
+    font-size: clamp(1rem, 3vw, 1.125rem);
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 4px 15px rgba(10, 37, 64, 0.2);
+    /* Zone tactile minimale */
+    min-height: 52px;
 }
 
 .btn-add-book:hover {
@@ -51,4 +51,16 @@
 
 .btn-add-book:active {
   transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+    .empty-library {
+        padding: 3rem 1.5rem;
+        min-height: 300px;
+    }
+
+    .btn-add-book {
+        width: 100%;
+        justify-content: center;
+    }
 }

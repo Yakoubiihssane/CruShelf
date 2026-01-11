@@ -1,3 +1,4 @@
+/* ===== BOOK GRID ===== */
 .book-grid-container {
     padding: 2rem;
     max-width: 1400px;
@@ -5,7 +6,12 @@
 }
 
 .book-grid-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
     margin-bottom: 2rem;
+    flex-wrap: wrap;
 }
 
 .book-grid-title {
@@ -16,6 +22,7 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    flex-wrap: wrap;
 }
 
 .book-count {
@@ -35,36 +42,133 @@
 .btn-add-book-grid {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
-
-    padding: 0.6rem 1.1rem;
+    padding: 0.75rem 1.25rem;
     font-size: 0.95rem;
     font-weight: 600;
-
     color: #ffffff;
     background: #0A2540;
     border: none;
-    border-radius: 10px;
-
+    border-radius: 0.625rem;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
+    white-space: nowrap;
 }
 
-/* Hover */
 .btn-add-book-grid:hover {
     background: #163A5F;
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(10, 37, 64, 0.3);
 }
 
-/* Click */
 .btn-add-book-grid:active {
     transform: translateY(0);
 }
 
-/* Header layout (titre + bouton sur la même ligne) */
-.book-grid-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+    .book-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .book-grid-container {
+        padding: 1.5rem;
+    }
+
+    .book-grid-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .book-grid-title {
+        font-size: 1.75rem;
+    }
+
+    .book-count {
+        font-size: 1.25rem;
+    }
+
+    .book-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .book-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .btn-add-book-grid {
+        width: 100%;
+        align-self: stretch;
+    }
+}
+
+@media (max-width: 480px) {
+    .book-grid-container {
+        padding: 1rem;
+    }
+
+    .book-grid-title {
+        font-size: 1.5rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .book-count {
+        font-size: 1.125rem;
+    }
+
+    .book-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 1rem;
+    }
+
+    .book-cover-placeholder {
+        padding: 1rem;
+    }
+
+    .book-cover-placeholder-title {
+        font-size: 0.75rem;
+    }
+
+    .book-status-badge {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.5rem;
+        top: 0.5rem;
+        right: 0.5rem;
+    }
+
+    .book-title {
+        font-size: 0.9rem;
+    }
+
+    .book-author {
+        font-size: 0.8rem;
+    }
+
+    .btn-add-book-grid {
+        font-size: 0.875rem;
+        padding: 0.75rem 1rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .book-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 0.875rem;
+    }
+
+    .book-grid-title {
+        font-size: 1.25rem;
+    }
+
+    .book-cover-placeholder-title {
+        font-size: 0.7rem;
+    }
 }

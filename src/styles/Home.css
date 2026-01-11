@@ -1,16 +1,20 @@
+/* ===== HOME ===== */
 .home-container {
   background: linear-gradient(135deg, #8FD3F4 0%, #6ABDE0 50%, #4AA8CC 100%);
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-/* Contenu principal */
 .home-content {
   padding-top: 5rem;
   padding-left: 2rem;
+  padding-right: 2rem;
+  padding-bottom: 2rem;
   min-height: 100vh;
+  min-height: 100dvh;
   z-index: 1;
 }
 
-/* Carte de contenu */
 .content-card {
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(20px);
@@ -36,42 +40,41 @@
 .content-card h2 {
   color: #0A2540;
   margin-bottom: 1rem;
-  font-size: 1.75rem;
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
   font-weight: 700;
 }
 
 .content-card p {
   color: #2B2F33;
   line-height: 1.6;
+  font-size: clamp(0.875rem, 3vw, 1rem);
 }
 
-/* Titre de section */
 .section-title {
   color: #0A2540;
-  font-size: 2rem;
+  font-size: clamp(1.5rem, 5vw, 2rem);
   font-weight: 800;
   margin-bottom: 1.5rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .section-subtitle {
   color: #1F3A4D;
-  font-size: 1.125rem;
+  font-size: clamp(1rem, 3vw, 1.125rem);
   margin-bottom: 2rem;
   opacity: 0.8;
 }
 
-/* Grid pour les cartes */
 .content-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1.5rem;
   margin-top: 2rem;
 }
 
-/* État vide */
 .empty-state {
   text-align: center;
   padding: 4rem 2rem;
@@ -91,7 +94,7 @@
 }
 
 .empty-state h3 {
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, 4vw, 1.5rem);
   margin-bottom: 0.75rem;
   color: #0A2540;
 }
@@ -99,9 +102,9 @@
 .empty-state p {
   color: #2B2F33;
   opacity: 0.8;
+  font-size: clamp(0.875rem, 3vw, 1rem);
 }
 
-/* Boutons d'action */
 .action-button {
   padding: 0.875rem 1.75rem;
   background: linear-gradient(135deg, #1F3A4D 0%, #2B2F33 50%, #3A4F66 100%);
@@ -116,6 +119,8 @@
   align-items: center;
   gap: 0.5rem;
   box-shadow: 0 4px 15px rgba(10, 37, 64, 0.2);
+  /* Zone tactile minimale */
+  min-height: 48px;
 }
 
 .action-button:hover {
@@ -127,28 +132,38 @@
   transform: translateY(-1px);
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .home-content {
-    padding-left: 1rem;
-    padding-right: 1rem;
+    padding: 5rem 1.5rem 2rem;
   }
 
   .content-grid {
     grid-template-columns: 1fr;
   }
-
-  .section-title {
-    font-size: 1.5rem;
-  }
 }
 
 @media (max-width: 640px) {
   .home-content {
-    padding-top: 4.5rem;
+    padding: 4.5rem 1rem 1.5rem;
   }
 
   .content-card {
     padding: 1.5rem;
+    border-radius: 1.25rem;
+  }
+
+  .empty-state {
+    padding: 3rem 1.5rem;
+  }
+
+  .empty-state-icon {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+@media (max-width: 360px) {
+  .content-card {
+    padding: 1.25rem;
   }
 }

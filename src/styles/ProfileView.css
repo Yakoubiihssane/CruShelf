@@ -1,4 +1,4 @@
-/* ===== CONTENEUR PRINCIPAL ===== */
+/* ===== PROFILE VIEW ===== */
 .profile-container {
     max-width: 1200px;
     margin: 0 auto;
@@ -6,18 +6,6 @@
     animation: fade-in 0.5s ease-out;
 }
 
-@keyframes fade-in {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* ===== HEADER DU PROFIL ===== */
 .profile-header {
     display: flex;
     align-items: center;
@@ -31,7 +19,6 @@
     margin-bottom: 2rem;
 }
 
-/* Avatar avec initiale */
 .profile-avatar {
     width: 120px;
     height: 120px;
@@ -48,39 +35,41 @@
     border: 4px solid rgba(255, 255, 255, 0.5);
 }
 
-/* Informations utilisateur */
 .profile-info {
     flex: 1;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    min-width: 0;
 }
 
 .profile-username {
-    font-size: 2.5rem;
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
     font-weight: 800;
     color: #0A2540;
     letter-spacing: -0.02em;
     margin: 0;
+    word-wrap: break-word;
 }
 
 .profile-email {
-    font-size: 1.125rem;
+    font-size: clamp(1rem, 3vw, 1.125rem);
     color: #2B2F33;
     opacity: 0.7;
     margin: 0;
+    word-wrap: break-word;
 }
 
 .profile-member-since {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.95rem;
+    font-size: clamp(0.875rem, 2.5vw, 0.95rem);
     color: #3A4F66;
     margin-top: 0.5rem;
+    flex-wrap: wrap;
 }
 
-/* ===== SECTION STATISTIQUES ===== */
 .stats-section {
     margin-bottom: 2rem;
 }
@@ -89,26 +78,25 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    font-size: 1.75rem;
+    font-size: clamp(1.5rem, 4vw, 1.75rem);
     font-weight: 700;
     color: #0A2540;
     margin-bottom: 1.5rem;
     letter-spacing: -0.02em;
+    flex-wrap: wrap;
 }
 
-/* Grid des statistiques */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 1.5rem;
 }
 
-/* Carte de statistique */
 .stat-card {
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(20px);
     border-radius: 1.25rem;
-    padding: 2rem;
+    padding: 1.5rem;
     border: 1px solid rgba(10, 37, 64, 0.1);
     box-shadow: 0 4px 20px rgba(10, 37, 64, 0.1);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -137,10 +125,11 @@
     align-items: center;
     justify-content: center;
     color: #1F3A4D;
+    flex-shrink: 0;
 }
 
 .stat-card-value {
-    font-size: 3rem;
+    font-size: clamp(2rem, 7vw, 3rem);
     font-weight: 800;
     color: #0A2540;
     line-height: 1;
@@ -149,7 +138,7 @@
 }
 
 .stat-card-label {
-    font-size: 0.95rem;
+    font-size: clamp(0.875rem, 2.5vw, 0.95rem);
     font-weight: 600;
     color: #2B2F33;
     opacity: 0.7;
@@ -158,7 +147,6 @@
     letter-spacing: 0.05em;
 }
 
-/* ===== SECTION DISTRIBUTION ===== */
 .distribution-section {
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(20px);
@@ -169,14 +157,13 @@
 }
 
 .distribution-title {
-    font-size: 1.5rem;
+    font-size: clamp(1.25rem, 4vw, 1.5rem);
     font-weight: 700;
     color: #0A2540;
     margin-bottom: 1.5rem;
     letter-spacing: -0.01em;
 }
 
-/* Item de distribution */
 .distribution-item {
     display: flex;
     align-items: center;
@@ -201,16 +188,16 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    min-width: 0;
 }
 
 .distribution-label {
-    font-size: 0.95rem;
+    font-size: clamp(0.875rem, 2.5vw, 0.95rem);
     font-weight: 600;
     color: #0A2540;
     margin: 0;
 }
 
-/* Barre de progression */
 .distribution-bar-container {
     width: 100%;
     height: 8px;
@@ -228,30 +215,12 @@
 }
 
 .distribution-count {
-    font-size: 1.125rem;
+    font-size: clamp(1rem, 3vw, 1.125rem);
     font-weight: 700;
     color: #0A2540;
     min-width: 40px;
     text-align: right;
     flex-shrink: 0;
-}
-
-/* ===== ANIMATIONS ===== */
-@keyframes bar-fill {
-    from {
-        width: 0;
-    }
-}
-
-.distribution-bar {
-    animation: bar-fill 0.8s ease-out;
-}
-
-/* ===== RESPONSIVE ===== */
-@media (max-width: 1024px) {
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
 }
 
 @media (max-width: 768px) {
@@ -271,37 +240,12 @@
         font-size: 2.5rem;
     }
 
-    .profile-username {
-        font-size: 2rem;
-    }
-
-    .profile-email {
-        font-size: 1rem;
-    }
-
     .profile-member-since {
         justify-content: center;
     }
 
     .stats-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 1rem;
-    }
-
-    .stat-card {
-        padding: 1.5rem;
-    }
-
-    .stat-card-value {
-        font-size: 2.5rem;
-    }
-
-    .stats-title {
-        font-size: 1.5rem;
-    }
-
-    .distribution-title {
-        font-size: 1.25rem;
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .distribution-section {
@@ -324,16 +268,12 @@
         font-size: 2rem;
     }
 
-    .profile-username {
-        font-size: 1.75rem;
-    }
-
     .stats-grid {
         grid-template-columns: 1fr;
     }
 
-    .stat-card-value {
-        font-size: 2rem;
+    .stat-card {
+        padding: 1.25rem;
     }
 
     .distribution-item {
@@ -343,50 +283,5 @@
     .distribution-emoji {
         font-size: 1.5rem;
         width: 35px;
-    }
-
-    .distribution-label {
-        font-size: 0.875rem;
-    }
-
-    .distribution-count {
-        font-size: 1rem;
-        min-width: 35px;
-    }
-}
-
-/* ===== ÉTATS VIDES ===== */
-.profile-container:empty::before {
-    content: 'Chargement du profil...';
-    display: block;
-    text-align: center;
-    padding: 4rem 2rem;
-    color: #2B2F33;
-    opacity: 0.6;
-    font-size: 1.125rem;
-}
-
-/* ===== DARK MODE (OPTIONNEL) ===== */
-@media (prefers-color-scheme: dark) {
-    .profile-header,
-    .stat-card,
-    .distribution-section {
-        background: rgba(31, 58, 77, 0.2);
-        border-color: rgba(255, 255, 255, 0.1);
-    }
-
-    .profile-username,
-    .profile-email,
-    .stats-title,
-    .stat-card-value,
-    .stat-card-label,
-    .distribution-title,
-    .distribution-label,
-    .distribution-count {
-        color: rgba(255, 255, 255, 0.95);
-    }
-
-    .profile-member-since {
-        color: rgba(255, 255, 255, 0.7);
     }
 }

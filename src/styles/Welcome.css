@@ -1,55 +1,60 @@
+/* ==================== CONTAINER PRINCIPAL ==================== */
 .welcome-container {
-    min-height: 100vh;
+    min-height: 100dvh;
     background: linear-gradient(to bottom right, #8FD3F4, #6ABDE0, #4AA8CC);
+    max-width: 1400px;
+    margin: 0 auto;
 }
 
-/* Contenu principal */
+/* ==================== CONTENU PRINCIPAL ==================== */
 .welcome-content {
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding: clamp(1rem, 3vw, 2rem);
 }
 
-/* Header */
+/* ==================== HEADER ==================== */
 .welcome-logo {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    margin-top: 10px;
+    margin-top: clamp(0.5rem, 2vw, 1rem);
 }
 
 .welcome-icon {
-    width: 3rem;
-    height: 3rem;
+    width: clamp(2rem, 5vw, 3rem);
+    height: clamp(2rem, 5vw, 3rem);
     color: #0A2540;
 }
 
 .welcome-title {
-    font-size: 4rem;
+    font-size: clamp(2rem, 8vw, 4rem);
     font-weight: 700;
     color: #0A2540;
     filter: drop-shadow(0 4px 6px rgba(10, 37, 64, 0.3));
 }
 
 .welcome-subtitle {
-    font-size: 1.5rem;
+    font-size: clamp(1rem, 3vw, 1.5rem);
     color: #1F3A4D;
     font-weight: 300;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-top: 15px;
+    margin-top: clamp(0.75rem, 2vw, 1.5rem);
 }
 
-/* Description */
+/* ==================== DESCRIPTION ==================== */
 .welcome-description {
     backdrop-filter: blur(12px);
     background-color: rgba(255, 255, 255, 0.7);
     border-radius: 1.5rem;
-    padding: 2rem;
+    padding: clamp(1rem, 3vw, 2rem);
     max-width: 42rem;
-    margin-top: 40px;
-    margin-bottom: 30px;
+    width: 100%;
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+    margin-bottom: clamp(1rem, 3vw, 2rem);
     border: 1px solid rgba(255, 255, 255, 0.9);
     box-shadow: 0 20px 25px -5px rgba(10, 37, 64, 0.15);
     transition: all 0.3s ease;
@@ -61,25 +66,29 @@
 }
 
 .welcome-description p {
-    font-size: 1.125rem;
+    font-size: clamp(0.95rem, 2.5vw, 1.125rem);
     text-align: center;
     color: #0A2540;
     line-height: 1.75;
+    margin: 0;
 }
 
-/* Boutons */
+/* ==================== BOUTONS ==================== */
 .welcome-buttons {
     display: flex;
     gap: 1rem;
-    margin-top: 10px;
+    margin-top: clamp(0.5rem, 2vw, 1rem);
+    flex-wrap: wrap;
+    justify-content: center;
 }
 
 .btn-register {
+    min-width: 200px;
     padding: 1rem 2rem;
     background: linear-gradient(to right, #1F3A4D, #2B2F33);
     border-radius: 9999px;
     font-weight: 600;
-    font-size: 1.125rem;
+    font-size: clamp(1rem, 3vw, 1.125rem);
     box-shadow: 0 10px 15px -3px rgba(10, 37, 64, 0.2);
     color: #FFFFFF;
     border: none;
@@ -92,18 +101,25 @@
     box-shadow: 0 0 20px rgba(31, 58, 77, 0.5);
 }
 
+.btn-register:active {
+    transform: scale(1.02);
+}
+
 .btn-register-content {
     display: flex;
     gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
 }
 
 .btn-login {
+    min-width: 200px;
     padding: 1rem 2rem;
     background-color: rgba(255, 255, 255, 0.6);
     backdrop-filter: blur(4px);
     border-radius: 9999px;
     font-weight: 600;
-    font-size: 1.125rem;
+    font-size: clamp(1rem, 3vw, 1.125rem);
     border: 2px solid rgba(10, 37, 64, 0.3);
     box-shadow: 0 10px 15px -3px rgba(10, 37, 64, 0.1);
     color: #0A2540;
@@ -112,50 +128,61 @@
 }
 
 .btn-login:hover {
+    transform: scale(1.05);
     background-color: rgba(255, 255, 255, 0.8);
     border-color: rgba(10, 37, 64, 0.5);
 }
 
-/* Quotes */
+.btn-login:active {
+    transform: scale(0.98);
+}
+
+/* ==================== QUOTES ==================== */
 .quotes-container {
-    margin-top: 20px;
+    margin-top: clamp(1rem, 3vw, 2rem);
     max-width: 48rem;
     width: 100%;
+    padding: 0 1rem;
 }
 
 .quotes-display {
     position: relative;
-    height: 8rem;
+    min-height: 6.5rem;
 }
 
 .quote {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     text-align: center;
     transition: all 0.7s ease;
-    margin-top: 20px;
+    padding: 0 1rem;
 }
 
 .quote.inactive {
     opacity: 0;
     transform: translateY(1rem);
+    pointer-events: none;
 }
 
 .quote-text {
-    font-size: 1.5rem;
+    font-size: clamp(1rem, 3vw, 1.5rem);
     color: #0A2540;
     font-style: italic;
     margin-bottom: 0.75rem;
+    margin-top: 1rem;
     font-weight: 300;
 }
 
 .quote-author {
-    font-size: 0.875rem;
+    font-size: clamp(0.75rem, 2vw, 0.875rem);
     color: #2B2F33;
     font-weight: 500;
 }
 
-/* Pagination */
+/* ==================== PAGINATION ==================== */
 .quotes-pagination {
     display: flex;
     justify-content: center;
@@ -169,7 +196,7 @@
     transition: all 0.3s ease;
     border: none;
     background-color: rgba(10, 37, 64, 0.3);
-    cursor: pointer;
+    padding: 0;
 }
 
 .pagination-dot.active {
@@ -177,25 +204,43 @@
     width: 2rem;
 }
 
-/* Footer */
+/* ==================== FOOTER ==================== */
 .welcome-footer {
-  margin-top: 30px;
-  text-align: center;
-  font-size: 0.875rem;
-  color: #2B2F33;
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+    text-align: center;
+    font-size: clamp(0.75rem, 2vw, 0.875rem);
+    color: #2B2F33;
+    padding-bottom: 1rem;
 }
 
-/* Responsive */
+/* ==================== MEDIA QUERIES ==================== */
 @media (max-width: 640px) {
-  .welcome-title {
-    font-size: 2.5rem;
-  }
-  
-  .welcome-subtitle {
-    font-size: 1.25rem;
-  }
-  
-  .quote-text {
-    font-size: 1.125rem;
-  }
+    .welcome-container {
+        padding-top: 1.5rem;
+    }
+
+    .welcome-description {
+        max-width: 94%;
+    }
+    
+    .quotes-container {
+        max-width: 90%;
+    }
+    
+    .welcome-buttons {
+        flex-direction: column;
+        width: 100%;
+        padding: 0 1rem;
+    }
+    
+    .btn-register,
+    .btn-login {
+        width: 100%;
+        min-width: 0;
+    }
+    
+    .welcome-description {
+        padding: 1.25rem;
+        border-radius: 1rem;
+    }
 }

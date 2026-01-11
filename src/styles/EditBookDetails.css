@@ -1,27 +1,19 @@
-/* Overlay */
+/* ===== EDIT MODAL ===== */
 .edit-modal-overlay {
   position: fixed;
   inset: 0;
   background: rgba(10, 37, 64, 0.6);
   backdrop-filter: blur(8px);
-  z-index: 2000;
+  z-index: 2500;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: 1rem;
   animation: fade-in 0.3s ease-out;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Modal content */
 .edit-modal-content {
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(20px);
@@ -29,11 +21,14 @@
   width: 100%;
   max-width: 700px;
   max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
   box-shadow: 0 20px 60px rgba(10, 37, 64, 0.4);
   border: 1px solid rgba(10, 37, 64, 0.1);
   position: relative;
   animation: modal-enter 0.3s ease-out;
+  margin: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 @keyframes modal-enter {
@@ -47,11 +42,10 @@
   }
 }
 
-/* Bouton fermer */
 .edit-modal-close {
   position: absolute;
-  top: 1.5rem;
-  right: 1.5rem;
+  top: 1rem;
+  right: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,6 +58,7 @@
   cursor: pointer;
   transition: all 0.3s ease;
   z-index: 10;
+  flex-shrink: 0;
 }
 
 .edit-modal-close:hover {
@@ -71,9 +66,12 @@
   transform: scale(1.1);
 }
 
-/* Header */
+.edit-modal-close:active {
+  transform: scale(0.95);
+}
+
 .edit-modal-header {
-  padding: 2rem 2.5rem 1.5rem;
+  padding: 1.5rem 1.5rem 1rem;
   border-bottom: 2px solid rgba(10, 37, 64, 0.1);
 }
 
@@ -81,22 +79,20 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 800;
   color: #0A2540;
   margin: 0;
 }
 
-/* Body */
 .edit-modal-body {
-  padding: 2rem 2.5rem;
+  padding: 1.5rem;
 }
 
-/* Formulaire */
 .edit-form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .edit-form-group {
@@ -125,6 +121,8 @@
   font-size: 1rem;
   font-family: inherit;
   transition: all 0.3s ease;
+  /* Zone tactile minimale */
+  min-height: 44px;
 }
 
 .edit-textarea {
@@ -146,7 +144,6 @@
   transform: translateY(-2px);
 }
 
-/* Erreurs */
 .edit-error {
   display: flex;
   align-items: center;
@@ -162,7 +159,6 @@
   75% { transform: translateX(5px); }
 }
 
-/* Hint */
 .edit-hint {
   font-size: 0.875rem;
   color: #3A4F66;
@@ -170,16 +166,16 @@
   margin: 0;
 }
 
-/* Section couverture */
 .edit-cover-section {
   display: flex;
   gap: 1.5rem;
   align-items: flex-start;
+  flex-wrap: wrap;
 }
 
 .edit-cover-preview {
   flex-shrink: 0;
-  width: 150px;
+  width: 140px;
   height: 200px;
   border-radius: 0.75rem;
   overflow: hidden;
@@ -208,6 +204,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  min-width: 200px;
 }
 
 .edit-file-input {
@@ -229,6 +226,8 @@
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: 0 4px 15px rgba(10, 37, 64, 0.2);
+  /* Zone tactile minimale */
+  min-height: 44px;
 }
 
 .edit-file-label:hover {
@@ -240,7 +239,6 @@
   transform: translateY(-1px);
 }
 
-/* Actions */
 .edit-actions {
   display: flex;
   gap: 1rem;
@@ -262,6 +260,8 @@
   font-size: 1rem;
   cursor: pointer;
   transition: all 0.3s ease;
+  /* Zone tactile minimale */
+  min-height: 48px;
 }
 
 .edit-btn-secondary {
@@ -295,78 +295,136 @@
   cursor: not-allowed;
 }
 
-/* Scrollbar personnalisée */
+/* Scrollbar */
+.modal-content::-webkit-scrollbar,
 .edit-modal-content::-webkit-scrollbar {
   width: 8px;
 }
 
+.modal-content::-webkit-scrollbar-track,
 .edit-modal-content::-webkit-scrollbar-track {
   background: rgba(10, 37, 64, 0.05);
 }
 
+.modal-content::-webkit-scrollbar-thumb,
 .edit-modal-content::-webkit-scrollbar-thumb {
   background: rgba(10, 37, 64, 0.2);
   border-radius: 4px;
 }
 
+.modal-content::-webkit-scrollbar-thumb:hover,
 .edit-modal-content::-webkit-scrollbar-thumb:hover {
   background: rgba(10, 37, 64, 0.3);
 }
 
-/* Responsive */
+/* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
-  .edit-modal-overlay {
-    padding: 1rem;
-  }
-
-  .edit-modal-content {
-    max-height: 95vh;
-  }
-
+  .modal-header,
   .edit-modal-header {
-    padding: 1.5rem 1.5rem 1rem;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.25rem 1rem 1rem;
   }
 
-  .edit-modal-body {
-    padding: 1.5rem;
+  .modal-cover,
+  .edit-cover-preview {
+    width: 120px;
   }
 
+  .modal-title,
   .edit-modal-title {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
+  }
+
+  .modal-body,
+  .edit-modal-body {
+    padding: 1.25rem 1rem;
+  }
+
+  .modal-actions,
+  .edit-actions {
+    flex-direction: column;
+  }
+
+  .modal-btn,
+  .edit-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .status-selector,
+  .rating-selector {
+    grid-template-columns: 1fr 1fr;
   }
 
   .edit-cover-section {
     flex-direction: column;
+    align-items: center;
   }
 
   .edit-cover-preview {
     width: 100%;
     max-width: 200px;
-    margin: 0 auto;
   }
 
-  .edit-actions {
-    flex-direction: column;
+  .edit-cover-input-group {
+    width: 100%;
+    min-width: 0;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 480px) {
+  .modal-close,
   .edit-modal-close {
     width: 2rem;
     height: 2rem;
-    top: 1rem;
-    right: 1rem;
+    top: 0.75rem;
+    right: 0.75rem;
   }
 
+  .modal-header,
   .edit-modal-header {
-    padding: 1.25rem 1rem 0.75rem;
+    padding: 1rem 0.875rem 0.75rem;
   }
 
+  .modal-body,
   .edit-modal-body {
-    padding: 1rem;
+    padding: 1rem 0.875rem;
   }
 
+  .modal-title,
   .edit-modal-title {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
+  }
+
+  .status-selector {
+    grid-template-columns: 1fr;
+  }
+
+  .rating-selector {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+
+  .rating-option {
+    padding: 0.75rem 0.25rem;
+    min-height: 70px;
+  }
+
+  .rating-option span:first-child {
+    font-size: 1.5rem;
+  }
+
+  .rating-label {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .modal-actions .modal-btn,
+  .edit-actions .edit-btn {
+    font-size: 0.875rem;
+    padding: 0.75rem 1rem;
   }
 }

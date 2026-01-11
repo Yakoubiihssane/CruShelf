@@ -7,7 +7,7 @@
   opacity: 0;
   visibility: hidden;
   transition: all 0.3s ease;
-  z-index :2000;
+  z-index: 1999;
 }
 
 .sidebar-overlay.open {
@@ -21,7 +21,9 @@
   top: 0;
   right: 0;
   height: 100vh;
+  height: 100dvh; /* Dynamic viewport height pour mobile */
   width: 320px;
+  max-width: 85vw; /* S'adapte aux petits écrans */
   background-color: rgba(255, 255, 255, 0.95);
   border-left: 1px solid rgba(10, 37, 64, 0.1);
   box-shadow: -4px 0 20px rgba(10, 37, 64, 0.15);
@@ -29,7 +31,9 @@
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
-  z-index: 2100;
+  z-index: 2000;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* Scroll fluide sur iOS */
 }
 
 .sidebar.open {
@@ -44,6 +48,7 @@
   padding: 1.5rem;
   border-bottom: 1px solid rgba(10, 37, 64, 0.1);
   background: rgba(143, 211, 244, 0.1);
+  flex-shrink: 0;
 }
 
 .sidebar-title {
@@ -66,6 +71,9 @@
   color: #1F3A4D;
   cursor: pointer;
   transition: all 0.3s ease;
+  /* Zone tactile minimale */
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .sidebar-close:hover {
@@ -73,10 +81,16 @@
   transform: scale(1.1);
 }
 
+.sidebar-close:active {
+  transform: scale(0.95);
+}
+
 /* Navigation */
 .sidebar-nav {
   padding: 1rem 0;
   overflow-y: auto;
+  flex: 1;
+  -webkit-overflow-scrolling: touch;
 }
 
 .sidebar-section-title {
@@ -92,6 +106,8 @@
 /* Menu */
 .sidebar-menu {
   list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
 /* Menu item */
@@ -105,6 +121,8 @@
   cursor: pointer;
   transition: all 0.3s ease;
   position: relative;
+  /* Zone tactile adéquate */
+  min-height: 48px;
 }
 
 .sidebar-item::before {
@@ -152,12 +170,12 @@
 .sidebar-submenu {
   list-style: none;
   padding: 0;
+  margin: 0;
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.4s ease;
 }
 
-/* Augmente la hauteur pour les catégories (5 items) */
 .sidebar-submenu.open {
   max-height: 500px;
 }
@@ -173,6 +191,8 @@
   cursor: pointer;
   transition: all 0.3s ease;
   position: relative;
+  /* Zone tactile adéquate */
+  min-height: 44px;
 }
 
 .sidebar-subitem::before {
@@ -215,6 +235,7 @@
   padding: 1rem 1.5rem;
   border-top: 1px solid rgba(10, 37, 64, 0.1);
   background: rgba(143, 211, 244, 0.05);
+  flex-shrink: 0;
 }
 
 .sidebar-logout {
@@ -232,6 +253,8 @@
   font-size: 1rem;
   cursor: pointer;
   transition: all 0.3s ease;
+  /* Zone tactile minimale */
+  min-height: 48px;
 }
 
 .sidebar-logout:hover {
@@ -241,4 +264,45 @@
 
 .sidebar-logout:active {
   transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .sidebar {
+    width: 280px;
+    max-width: 90vw;
+  }
+
+  .sidebar-header {
+    padding: 1rem;
+  }
+
+  .sidebar-title {
+    font-size: 1.125rem;
+  }
+
+  .sidebar-item,
+  .sidebar-subitem {
+    padding: 0.75rem 1rem;
+  }
+
+  .sidebar-subitem {
+    padding-left: 2.5rem;
+  }
+
+  .sidebar-footer {
+    padding: 0.875rem 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .sidebar {
+    width: 260px;
+    max-width: 95vw;
+  }
+
+  .sidebar-section-title {
+    padding: 0.5rem 1rem;
+    font-size: 0.7rem;
+  }
 }

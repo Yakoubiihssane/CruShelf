@@ -1,5 +1,7 @@
+/* ===== LOGIN ===== */
 .login-container {
     min-height: 100vh;
+    min-height: 100dvh;
     background: linear-gradient(135deg, #8FD3F4 0%, #6ABDE0 50%, #4AA8CC 100%);
     display: flex;
     justify-content: center;
@@ -9,7 +11,6 @@
     overflow: hidden;
 }
 
-/* Carte de formulaire avec effet glassmorphism */
 .login-card {
     backdrop-filter: blur(20px) saturate(180%);
     background: linear-gradient(135deg, 
@@ -35,37 +36,43 @@
     }
 }
 
-/* Header du formulaire */
 .login-header {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-bottom: 10px;
-    margin-top: 2rem;
+    margin-bottom: 1.5rem;
+    margin-top: 1rem;
 }
 
 .login-icon {
     color: #1F3A4D;
+    width: clamp(2.5rem, 8vw, 4rem);
+    height: clamp(2.5rem, 8vw, 4rem);
 }
 
 .login-title {
-    font-size: 2.25rem;
+    font-size: clamp(1.75rem, 6vw, 2.25rem);
     font-weight: 800;
-    background: #0A2540;
-    background-clip: text;
+    color: #0A2540;
     letter-spacing: -0.02em;
+    text-align: center;
+    margin: 1rem 0 0.5rem;
 }
 
 .login-subtitle {
     color: #2B2F33;
     text-align: center;
+    font-size: clamp(0.875rem, 3vw, 1rem);
 }
 
-/* Formulaire */
 .login-form {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+}
+
+.form-group {
+    position: relative;
 }
 
 .input-wrapper {
@@ -79,6 +86,8 @@
     left: 1rem;
     color: #3A4F66;
     pointer-events: none;
+    z-index: 1;
+    flex-shrink: 0;
 }
 
 .form-group input {
@@ -90,6 +99,9 @@
     color: #0A2540;
     font-size: 1rem;
     font-family: inherit;
+    transition: all 0.3s ease;
+    /* Zone tactile minimale */
+    min-height: 48px;
 }
 
 .form-group input::placeholder {
@@ -101,6 +113,7 @@
     border-color: #3A4F66;
     background: rgba(255, 255, 255, 0.8);
     transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(10, 37, 64, 0.1);
 }
 
 .form-group input.error {
@@ -121,6 +134,7 @@
     align-items: center;
     gap: 0.375rem;
     padding-left: 0.25rem;
+    margin-top: 0.375rem;
     animation: fade-in 0.3s ease-out;
 }
 
@@ -129,7 +143,6 @@
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Bouton show/hide password */
 .show-password {
     position: absolute;
     right: 1rem;
@@ -137,9 +150,15 @@
     border: none;
     color: #3A4F66;
     cursor: pointer;
-    padding: 0;
+    padding: 0.5rem;
     display: flex;
+    align-items: center;
+    justify-content: center;
     transition: all 0.3s ease;
+    z-index: 2;
+    /* Zone tactile minimale */
+    min-width: 40px;
+    min-height: 40px;
 }
 
 .show-password:hover {
@@ -147,7 +166,10 @@
     transform: scale(1.1);
 }
 
-/* Bouton submit avec effet moderne */
+.show-password:active {
+    transform: scale(0.95);
+}
+
 .btn-submit {
     padding: 1.125rem;
     background: #1F3A4D;
@@ -161,23 +183,26 @@
     letter-spacing: 0.02em;
     box-shadow: 0 4px 15px rgba(10, 37, 64, 0.3);
     display: flex;
+    align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    /* Zone tactile minimale */
+    min-height: 52px;
 }
 
 .btn-submit:hover {
     transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(10, 37, 64, 0.4);
 }
 
 .btn-submit:active {
     transform: translateY(-1px);
 }
 
-/* Footer avec lien stylisé */
 .login-footer {
-    margin-top: 10px;
+    margin-top: 1.5rem;
     text-align: center;
-    font-size: 0.95rem;
+    font-size: clamp(0.875rem, 3vw, 0.95rem);
     color: #2B2F33;
 }
 
@@ -188,6 +213,7 @@
     cursor: pointer;
     transition: all 0.3s ease;
     text-decoration: none;
+    display: inline-block;
 }
 
 .login-link::after {
@@ -209,7 +235,6 @@
     width: 100%;
 }
 
-/* Bouton retour avec icône */
 .btn-back {
     position: absolute;
     top: 2rem;
@@ -227,6 +252,8 @@
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 2px 10px rgba(10, 37, 64, 0.15);
+    /* Zone tactile minimale */
+    min-height: 44px;
 }
 
 .btn-back:hover {
@@ -234,4 +261,8 @@
     transform: translateX(-5px);
     box-shadow: 0 4px 15px rgba(10, 37, 64, 0.25);
     border-color: rgba(10, 37, 64, 0.3);
+}
+
+.btn-back:active {
+    transform: translateX(-2px);
 }

@@ -1,3 +1,4 @@
+/* ===== BOOK CARD ===== */
 .book-card {
     display: flex;
     flex-direction: column;
@@ -33,6 +34,7 @@
 .book-cover {
     width: 100%;
     height: 100%;
+    object-fit: cover;
 }
 
 /* Placeholder pour livres sans couverture */
@@ -52,6 +54,7 @@
     color: #1F3A4D;
     opacity: 0.5;
     margin-bottom: 1rem;
+    flex-shrink: 0;
 }
 
 .book-cover-placeholder-title {
@@ -60,6 +63,9 @@
     color: #0A2540;
     line-height: 1.4;
     overflow: hidden;
+    word-wrap: break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
 }
 
 /* Badge de statut */
@@ -76,6 +82,7 @@
     color: #1F3A4D;
     box-shadow: 0 2px 8px rgba(10, 37, 64, 0.15);
     letter-spacing: 0.02em;
+    white-space: nowrap;
 }
 
 /* Informations du livre */
@@ -83,6 +90,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+    min-width: 0;
 }
 
 .book-title {
@@ -92,6 +100,9 @@
     line-height: 1.4;
     overflow: hidden;
     letter-spacing: -0.01em;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    word-wrap: break-word;
 }
 
 .book-author {
@@ -102,72 +113,4 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-/* ===== RESPONSIVE ===== */
-
-@media (max-width: 1024px) {
-    .book-grid {
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 1.5rem;
-    }
-}
-
-@media (max-width: 768px) {
-    .book-grid-container {
-        padding: 1.5rem;
-    }
-
-    .book-grid-title {
-        font-size: 1.75rem;
-    }
-
-    .book-count {
-        font-size: 1.25rem;
-    }
-
-    .book-grid {
-        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-        gap: 1.25rem;
-    }
-
-    .book-card:hover {
-        transform: translateY(-4px);
-    }
-}
-
-@media (max-width: 480px) {
-    .book-grid-container {
-        padding: 1rem;
-    }
-
-    .book-grid-title {
-        font-size: 1.5rem;
-    }
-
-    .book-grid {
-        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-        gap: 1rem;
-    }
-
-    .book-cover-placeholder {
-        padding: 1rem;
-    }
-
-    .book-cover-placeholder-title {
-        font-size: 0.75rem;
-    }
-
-    .book-status-badge {
-        font-size: 0.7rem;
-        padding: 0.25rem 0.5rem;
-    }
-
-    .book-title {
-        font-size: 0.9rem;
-    }
-
-    .book-author {
-        font-size: 0.8rem;
-    }
 }

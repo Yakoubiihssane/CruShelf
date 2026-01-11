@@ -1,21 +1,21 @@
+/* ===== SETTINGS ===== */
 .settings-container {
   max-width: 800px;
   margin: 0 auto;
   padding: 2rem;
 }
 
-/* Titre principal */
 .settings-title {
   display: flex;
   align-items: center;
   gap: 1rem;
-  font-size: 2.5rem;
+  font-size: clamp(2rem, 6vw, 2.5rem);
   font-weight: 800;
   color: #0A2540;
   margin-bottom: 2rem;
+  flex-wrap: wrap;
 }
 
-/* Section */
 .settings-section {
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(20px);
@@ -42,15 +42,15 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, 4vw, 1.5rem);
   font-weight: 700;
   color: #0A2540;
   margin-bottom: 1.5rem;
   padding-bottom: 0.75rem;
   border-bottom: 2px solid rgba(10, 37, 64, 0.1);
+  flex-wrap: wrap;
 }
 
-/* Formulaire */
 .settings-form {
   display: flex;
   flex-direction: column;
@@ -69,7 +69,7 @@
   gap: 0.5rem;
   font-weight: 600;
   color: #1F3A4D;
-  font-size: 0.95rem;
+  font-size: clamp(0.875rem, 2.5vw, 0.95rem);
 }
 
 .settings-input {
@@ -79,9 +79,11 @@
   border: 2px solid rgba(10, 37, 64, 0.2);
   border-radius: 0.75rem;
   color: #0A2540;
-  font-size: 1rem;
+  font-size: clamp(0.95rem, 3vw, 1rem);
   font-family: inherit;
   transition: all 0.3s ease;
+  /* Zone tactile minimale */
+  min-height: 48px;
 }
 
 .settings-input::placeholder {
@@ -96,12 +98,11 @@
   transform: translateY(-2px);
 }
 
-/* Messages d'erreur */
 .settings-error {
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  font-size: 0.875rem;
+  font-size: clamp(0.8125rem, 2.5vw, 0.875rem);
   color: #E63946;
   animation: shake 0.4s ease-in-out;
 }
@@ -112,7 +113,6 @@
   75% { transform: translateX(5px); }
 }
 
-/* Messages de succès */
 .settings-success {
   display: flex;
   align-items: center;
@@ -124,16 +124,15 @@
   color: #2E7D32;
   font-weight: 500;
   animation: fade-in 0.3s ease-out;
+  font-size: clamp(0.875rem, 2.5vw, 0.95rem);
 }
 
-/* Hint */
 .settings-hint {
-  font-size: 0.875rem;
+  font-size: clamp(0.8125rem, 2.5vw, 0.875rem);
   color: #3A4F66;
   opacity: 0.7;
 }
 
-/* Boutons */
 .settings-button {
   display: flex;
   align-items: center;
@@ -145,11 +144,13 @@
   border-radius: 0.75rem;
   color: white;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: clamp(0.95rem, 3vw, 1rem);
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: 0 4px 15px rgba(10, 37, 64, 0.2);
   margin-top: 0.5rem;
+  /* Zone tactile minimale */
+  min-height: 48px;
 }
 
 .settings-button:hover:not(:disabled) {
@@ -166,7 +167,6 @@
   cursor: not-allowed;
 }
 
-/* Toggle de thème */
 .theme-toggle {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -185,6 +185,8 @@
   border-radius: 1rem;
   cursor: pointer;
   transition: all 0.3s ease;
+  /* Zone tactile minimale */
+  min-height: 120px;
 }
 
 .theme-option:hover {
@@ -203,6 +205,8 @@
 
 .theme-option-icon {
   color: #1F3A4D;
+  width: clamp(2rem, 6vw, 3rem);
+  height: clamp(2rem, 6vw, 3rem);
 }
 
 .theme-option.active .theme-option-icon {
@@ -212,14 +216,13 @@
 .theme-option-label {
   font-weight: 600;
   color: #2B2F33;
-  font-size: 1.125rem;
+  font-size: clamp(1rem, 3vw, 1.125rem);
 }
 
 .theme-option.active .theme-option-label {
   color: #0A2540;
 }
 
-/* Zone de danger */
 .danger-zone {
   background: linear-gradient(135deg, 
     rgba(230, 57, 70, 0.15) 0%, 
@@ -236,6 +239,7 @@
   color: #2B2F33;
   line-height: 1.6;
   margin-bottom: 1rem;
+  font-size: clamp(0.875rem, 3vw, 1rem);
 }
 
 .settings-button-danger {
@@ -252,14 +256,9 @@
   transform: translateY(-1px);
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .settings-container {
-    padding: 1rem;
-  }
-
-  .settings-title {
-    font-size: 2rem;
+    padding: 1.5rem;
   }
 
   .settings-section {
@@ -269,19 +268,22 @@
   .theme-toggle {
     grid-template-columns: 1fr;
   }
+
+  .theme-option {
+    padding: 1.5rem 1rem;
+  }
 }
 
 @media (max-width: 640px) {
-  .settings-title {
-    font-size: 1.75rem;
+  .settings-container {
+    padding: 1rem;
   }
 
-  .settings-section-title {
-    font-size: 1.25rem;
+  .settings-section {
+    padding: 1.25rem;
   }
 
   .settings-button {
     padding: 0.75rem 1.25rem;
-    font-size: 0.95rem;
   }
 }
