@@ -14,6 +14,15 @@ import SettingsView from '../components/settings/SettingsView'
 import ToastContainer from '../components/ui/ToastContainer'
 import Reader from '../components/reader/Reader'
 import NewsView from '../components/news/NewsView'
+import Loved from './../components/library/notes/Loved'
+import Ok from './../components/library/notes/Ok'
+import Neutral from './../components/library/notes/Neutral'
+import Meuh from './../components/library/notes/Meuh'
+import BigNo from './../components/library/notes/BigNo'
+import Tbr from './../components/library/status/Tbr'
+import Reading from './../components/library/status/Reading'
+import Finished from './../components/library/status/Finished'
+import Stopped from './../components/library/status/Stopped'
 
 export default function Home() {
     const navigate = useNavigate()
@@ -126,58 +135,31 @@ export default function Home() {
                     : <EmptyLibrary type="audiobooks" onAddBook={handleAddBook}/>
             
             case 'favorites':
-                const favBooks = getUserBooks().filter(b => b.rating === 'heart')
-                return favBooks.length > 0
-                    ? <BookGrid type='books' onBookClick={handleBookClick} />
-                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />
+                return <Loved onBookClick={handleBookClick} />
 
             case 'good':
-                const goodBooks = getUserBooks().filter(b => b.rating === 'good')
-                return goodBooks.length > 0
-                    ? <BookGrid type='books' onBookClick={handleBookClick} />
-                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />
+                return <Ok onBookClick={handleBookClick} />
 
             case 'neutral':
-                const neutralBooks = getUserBooks().filter(b => b.rating === 'neutral')
-                return neutralBooks.length > 0
-                    ? <BookGrid type='books' onBookClick={handleBookClick} />
-                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />
+                return <Neutral onBookClick={handleBookClick} />
 
             case 'bad':
-                const badBooks = getUserBooks().filter(b => b.rating === 'meh')
-                return badBooks.length > 0
-                    ? <BookGrid type='books' onBookClick={handleBookClick} />
-                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />
+                return <Meuh onBookClick={handleBookClick} />
 
             case 'horrible':
-                const horribleBooks = getUserBooks().filter(b => b.rating === 'no')
-                return horribleBooks.length > 0
-                    ? <BookGrid type='books' onBookClick={handleBookClick} />
-                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />
+                return <BigNo onBookClick={handleBookClick} />
 
             case 'toread':
-                const toReadBooks = getUserBooks().filter(b => b.status === 'not_started')
-                return toReadBooks.length > 0
-                    ? <BookGrid type='books' onBookClick={handleBookClick} />
-                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />
+                return <Tbr onBookClick={handleBookClick} />
 
             case 'current':
-                const currentBooks = getUserBooks().filter(b => b.status === 'reading')
-                return currentBooks.length > 0
-                    ? <BookGrid type='books' onBookClick={handleBookClick} />
-                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />
+                return <Reading onBookClick={handleBookClick} />
 
             case 'finished':
-                const finishedBooks = getUserBooks().filter(b => b.status === 'finished')
-                return finishedBooks.length > 0
-                    ? <BookGrid type='books' onBookClick={handleBookClick} />
-                    : <EmptyLibrary type="books" onAddBook={handleAddBook} />
+                return <Finished onBookClick={handleBookClick} />
 
             case 'stopped':
-                const stoppedBooks = getUserBooks().filter(b => b.status === 'abandoned')
-                return stoppedBooks.length > 0
-                    ? <BookGrid type='books' onBookClick={handleBookClick} />
-                    : <EmptyLibrary type="books" onAddBook={handleAddBook} /> 
+                return <Stopped onBookClick={handleBookClick} /> 
 
             case 'profile':
                 return <ProfileView user={currentUser} onUpdate={handleBookUpdate}/>
