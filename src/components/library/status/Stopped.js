@@ -4,8 +4,8 @@ import { X } from 'lucide-react';
 
 export default function Stopped({ onBookClick }) {
   const stoppedBooks = getUserBooks().filter(b => b.status === 'abandoned');
-  const books = stoppedBooks.filter(b => b.type === 'book');
-  const audiobooks = stoppedBooks.filter(b => b.type === 'audiobook');
+  const books = stoppedBooks.filter(b => b.type === 'pdf');
+  const audiobooks = stoppedBooks.filter(b => b.type === 'audio');
 
   if (stoppedBooks.length === 0) {
     return (

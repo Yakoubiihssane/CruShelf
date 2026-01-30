@@ -4,8 +4,8 @@ import { BookOpen } from 'lucide-react';
 
 export default function Reading({ onBookClick }) {
   const currentBooks = getUserBooks().filter(b => b.status === 'reading');
-  const books = currentBooks.filter(b => b.type === 'book');
-  const audiobooks = currentBooks.filter(b => b.type === 'audiobook');
+  const books = currentBooks.filter(b => b.type === 'pdf');
+  const audiobooks = currentBooks.filter(b => b.type === 'audio');
 
   if (currentBooks.length === 0) {
     return (

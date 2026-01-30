@@ -1,5 +1,5 @@
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
-import { TrendingUp, PieChart as PieChartIcon, Star } from 'lucide-react'
+import { TrendingUp, PieChart as PieChartIcon, Star, Check } from 'lucide-react'
 import '../../styles/Statistics.css'
 
 export default function StatisticsCharts({ books }) {
@@ -141,7 +141,7 @@ export default function StatisticsCharts({ books }) {
         {/* Graphique livres lus par mois */}
         <div className="chart-card" style={{ gridColumn: 'span 2' }}>
           <h3 className="chart-title">
-            📈 Livres lus (6 derniers mois)
+            <Check/>Livres lus (6 derniers mois)
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={monthlyData}>

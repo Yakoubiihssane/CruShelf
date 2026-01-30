@@ -4,8 +4,8 @@ import { Heart } from 'lucide-react';
 
 export default function Loved({ onBookClick }) {
   const favBooks = getUserBooks().filter(b => b.rating === 'heart');
-  const books = favBooks.filter(b => b.type === 'book');
-  const audiobooks = favBooks.filter(b => b.type === 'audiobook');
+  const books = favBooks.filter(b => b.type === 'pdf');
+  const audiobooks = favBooks.filter(b => b.type === 'audio');
 
   if (favBooks.length === 0) {
     return (

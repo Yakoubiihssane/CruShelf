@@ -214,8 +214,8 @@
 .mini-audio-player {
   position: fixed;
   bottom: 2rem;
-  right: 2rem;
-  left: auto;
+  left: 2rem;
+  right: auto;
   background: rgba(10, 37, 64, 0.95);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.2);

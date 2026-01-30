@@ -4,8 +4,8 @@ import { ThumbsDown } from 'lucide-react'
 
 export default function BigNo({ onBookClick }) {
   const horribleBooks = getUserBooks().filter(b => b.rating === 'no')
-  const books = horribleBooks.filter(b => b.type === 'book')
-  const audiobooks = horribleBooks.filter(b => b.type === 'audiobook')
+  const books = horribleBooks.filter(b => b.type === 'pdf')
+  const audiobooks = horribleBooks.filter(b => b.type === 'audio')
 
   if (horribleBooks.length === 0) {
     return (

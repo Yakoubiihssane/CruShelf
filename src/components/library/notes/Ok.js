@@ -4,8 +4,8 @@ import { ThumbsUp } from 'lucide-react';
 
 export default function OK({ onBookClick }) {
   const okBooks = getUserBooks().filter(b => b.rating === 'good');
-  const books = okBooks.filter(b => b.type === 'book');
-  const audiobooks = okBooks.filter(b => b.type === 'audiobook');
+  const books = okBooks.filter(b => b.type === 'pdf');
+  const audiobooks = okBooks.filter(b => b.type === 'audio');
 
   if (okBooks.length === 0) {
     return (

@@ -4,8 +4,8 @@ import { Meh } from 'lucide-react';
 
 export default function Meuh({ onBookClick }) {
   const mehBooks = getUserBooks().filter(b => b.rating === 'meh');
-  const books = mehBooks.filter(b => b.type === 'book');
-  const audiobooks = mehBooks.filter(b => b.type === 'audiobook');
+  const books = mehBooks.filter(b => b.type === 'pdf');
+  const audiobooks = mehBooks.filter(b => b.type === 'audio');
 
   if (mehBooks.length === 0) {
     return (

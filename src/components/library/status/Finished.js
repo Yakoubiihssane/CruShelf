@@ -4,8 +4,8 @@ import { CheckCircle } from 'lucide-react';
 
 export default function Finished({ onBookClick }) {
   const finishedBooks = getUserBooks().filter(b => b.status === 'finished');
-  const books = finishedBooks.filter(b => b.type === 'book');
-  const audiobooks = finishedBooks.filter(b => b.type === 'audiobook');
+  const books = finishedBooks.filter(b => b.type === 'pdf');
+  const audiobooks = finishedBooks.filter(b => b.type === 'audio');
 
   if (finishedBooks.length === 0) {
     return (

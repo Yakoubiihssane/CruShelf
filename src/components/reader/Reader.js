@@ -7,10 +7,13 @@ import {
   Pause,
   SkipBack,
   SkipForward,
-  Music
+  Music,
+  PanelRightOpen,
+  PanelRightClose,
+  Timer
 } from 'lucide-react'
 import * as pdfjsLib from 'pdfjs-dist'
-import { updateBook, getUserBooks } from '../../utils/storage'
+import { updateBook, getUserBooks, addReadingSession } from '../../utils/storage'
 import { getFileFromIndexedDB } from '../../utils/indexedDB'
 import '../../styles/Reader.css'
 import { showToast } from '../ui/ToastContainer'
@@ -31,32 +34,38 @@ export default function Reader({ book, onClose }) {
   const [duration, setDuration] = useState(0)
   const [audioLoaded, setAudioLoaded] = useState(false)
 
+  // Tracking du temps de lecture
+  const [sessionStartTime, setSessionStartTime] = useState(null) // Quand la session a commencé
+  const [totalSessionTime, setTotalSessionTime] = useState(0)     // Temps total de cette session (en secondes)
+
   // Refs
-  const pdfDocRef = useRef(null) // Stocke le pdf chargé
-  const audioRef = useRef(null) // Stocke l’objet Audio
-  const lastSavedRef = useRef(0) // Permet de savoir quand la dernière sauvegarde de progression a été faite
-  const isMountedRef = useRef(true) // Sert à savoir si le composant est encore monté
+  const pdfDocRef = useRef(null)
+  const audioRef = useRef(null)
+  const lastSavedRef = useRef(0)
+  const isMountedRef = useRef(true)
+  
+  // Ref pour le timer de lecture
+  const readingTimerRef = useRef(null)
 
   // ----------------- Chargement initial -----------------
-  // À chaque nouveau livre (book.id)
   useEffect(() => {
     isMountedRef.current = true
     setIsLoading(true)
     setError(null)
 
+    // Démarrer le tracking du temps de lecture
+    startReadingTimer()
+
     const initReader = async () => {
       try {
-        // Charger le PDF si c'est un PDF
         if (book.type === 'pdf') {
           await loadPdf()
           
-          // Si le livre PDF a un audiobook lié, le charger en parallèle
           if (book.linkedAudioId) {
             await loadLinkedAudio(book.linkedAudioId)
           }
         }
         
-        // Charger l'audio standalone
         else if (book.type === 'audio') {
           await loadAudio()
         }
@@ -78,20 +87,59 @@ export default function Reader({ book, onClose }) {
     // Cleanup
     return () => {
       isMountedRef.current = false
-      // Si un audio est en train de jouer
+      
+      // Arrêter le timer de lecture
+      stopReadingTimer()
+      
       if (audioRef.current) {
         audioRef.current.pause()
         audioRef.current.removeEventListener('loadedmetadata', handleAudioMetadata)
         audioRef.current.removeEventListener('timeupdate', handleAudioTimeUpdate)
         audioRef.current.removeEventListener('ended', handleAudioEnded)
-        // Si l’audio avait un URL temporaire créé avec URL.createObjectURL
         if (audioRef.current.src) {
           URL.revokeObjectURL(audioRef.current.src)
         }
-        audioRef.current = null // On vide la référence à l’audio
+        audioRef.current = null
       }
     }
   }, [book.id])
+
+  // ----------------- Timer de lecture -----------------
+  
+  // Démarrer le timer
+  const startReadingTimer = () => {
+    // Enregistrer l'heure de début
+    setSessionStartTime(Date.now())
+    
+    // Créer un intervalle qui incrémente le temps chaque seconde
+    readingTimerRef.current = setInterval(() => {
+      setTotalSessionTime(prev => prev + 1)
+    }, 1000) // Toutes les 1000ms = 1 seconde
+    
+    console.log('⏱️ Timer de lecture démarré')
+  }
+
+  // Arrêter le timer
+  const stopReadingTimer = () => {
+    if (readingTimerRef.current) {
+      clearInterval(readingTimerRef.current)
+      readingTimerRef.current = null
+      console.log('Timer de lecture arrêté')
+    }
+  }
+
+  // Sauvegarder la session de lecture dans l'historique
+  const saveReadingSession = () => {
+    // Sauvegarder seulement si la session a duré au moins 10 secondes
+    if (totalSessionTime >= 10) {
+      const result = addReadingSession(book.id, totalSessionTime)
+      
+      if (result.success) {
+        console.log(`Session sauvegardée: ${totalSessionTime}s pour "${book.titre}"`)
+        showToast('info', 'Session enregistrée', `${Math.floor(totalSessionTime / 60)} min de lecture`)
+      }
+    }
+  }
 
   // ----------------- Sauvegarde automatique -----------------
   useEffect(() => {
@@ -115,17 +163,15 @@ export default function Reader({ book, onClose }) {
   }, [])
 
   // ----------------- Sauvegarde Progression -----------------
-  // Appeler à la fermeture du lecteur
   const saveProgress = () => {
     const now = Date.now()
-    // Vérifie si 4 sec se sont écoulées depuis la dernière sauvegarde
     if (now - lastSavedRef.current < 4000) return
     lastSavedRef.current = now
 
     const updates = { lastReadAt: new Date().toISOString() }
 
-    // Pour les audiobooks ou PDF avec audio lié
-    if (book.type === 'audio' || (book.type === 'pdf' && book.linkedAudioId && audioLoaded)) {
+    // Pour les audiobooks standalone
+    if (book.type === 'audio') {
       updates.progress = Math.floor(currentTime)
       const percent = duration > 0 ? (currentTime / duration) * 100 : 0
       
@@ -135,10 +181,13 @@ export default function Reader({ book, onClose }) {
       } else if (book.status === 'not_started' && percent > 0) {
         updates.status = 'reading'
       }
+
+      updateBook(book.id, updates)
     }
 
-    // Pour les PDF (sans audio)
+    // Pour les PDF
     if (book.type === 'pdf') {
+      // Sauvegarder la progression du PDF (page actuelle)
       updates.progress = currentPage
       const percent = totalPages > 0 ? (currentPage / totalPages) * 100 : 0
       
@@ -148,9 +197,37 @@ export default function Reader({ book, onClose }) {
       } else if (book.status === 'not_started' && currentPage > 1) {
         updates.status = 'reading'
       }
-    }
 
-    updateBook(book.id, updates)
+      // Sauvegarder le livre PDF
+      updateBook(book.id, updates)
+
+      // SI UN AUDIOBOOK EST LIÉ, SAUVEGARDER AUSSI SA PROGRESSION
+      if (book.linkedAudioId && audioLoaded && audioRef.current) {
+        const audioUpdates = {
+          progress: Math.floor(currentTime),
+          lastReadAt: new Date().toISOString()
+        }
+
+        const audioPercent = duration > 0 ? (currentTime / duration) * 100 : 0
+        
+        // Récupérer l'audiobook pour vérifier son statut
+        const allBooks = getUserBooks()
+        const audioBook = allBooks.find(b => b.id === book.linkedAudioId)
+        
+        if (audioBook) {
+          if (audioPercent >= 95 && audioBook.status !== 'finished') {
+            audioUpdates.status = 'finished'
+          } else if (audioBook.status === 'not_started' && audioPercent > 0) {
+            audioUpdates.status = 'reading'
+          }
+        }
+
+        // Sauvegarder la progression de l'audiobook lié
+        updateBook(book.linkedAudioId, audioUpdates)
+        console.log(`Progression PDF sauvegardée: page ${currentPage}`)
+        console.log(`Progression Audio sauvegardée: ${Math.floor(currentTime)}s`)
+      }
+    }
   }
 
   // ----------------- PDF -----------------
@@ -178,28 +255,23 @@ export default function Reader({ book, onClose }) {
     }
   }
 
-  // Rend la page sur un <canvas>
   const renderPdfPage = async (pageNum) => {
     if (!pdfDocRef.current || !isMountedRef.current) return
     
     try {
       const page = await pdfDocRef.current.getPage(pageNum)
-      // Créer le viewport (définit la taille et l’échelle d’affichage de la page)
-      const scale = 1.5 // Agrandit la page
+      const scale = 1.5
       const viewport = page.getViewport({ scale })
       const canvas = document.getElementById('pdf-canvas')
       
       if (!canvas || !isMountedRef.current) return
       
-      // On ajuste sa largeur et sa hauteur pour correspondre à la page PDF
-      const context = canvas.getContext('2d') // Context est l’outil de dessin pour le canvas
+      const context = canvas.getContext('2d')
       canvas.height = viewport.height
       canvas.width = viewport.width
       
-      // Nettoyer le canvas avant le rendu de la nouvelle page
       context.clearRect(0, 0, canvas.width, canvas.height)
       
-      // La page va être rendu avec le context et les dimensions voulus 
       await page.render({ canvasContext: context, viewport }).promise
     } catch (err) {
       console.error('Erreur rendu page PDF:', err)
@@ -223,20 +295,17 @@ export default function Reader({ book, onClose }) {
   }
 
   // ----------------- Audio Handlers -----------------
-  // Quand l’audio charge ses métadonnées
   const handleAudioMetadata = () => {
     if (!audioRef.current || !isMountedRef.current) return
     setDuration(audioRef.current.duration)
     setAudioLoaded(true)
   }
 
-  // À chaque changement du temps de lecture (progression)
   const handleAudioTimeUpdate = () => {
     if (!audioRef.current || !isMountedRef.current) return
     setCurrentTime(audioRef.current.currentTime)
   }
 
-  // Quand l’audio arrive à la fin
   const handleAudioEnded = () => {
     if (!isMountedRef.current) return
     setIsPlaying(false)
@@ -258,7 +327,6 @@ export default function Reader({ book, onClose }) {
       audio.addEventListener('timeupdate', handleAudioTimeUpdate)
       audio.addEventListener('ended', handleAudioEnded)
 
-      // Restaurer la position si elle existe
       if (book.progress && book.progress > 0) {
         audio.currentTime = book.progress
       }
@@ -293,7 +361,6 @@ export default function Reader({ book, onClose }) {
       audio.addEventListener('timeupdate', handleAudioTimeUpdate)
       audio.addEventListener('ended', handleAudioEnded)
 
-      // Restaurer la position de l'audiobook s'il en a une
       if (audioBook.progress && audioBook.progress > 0) {
         audio.currentTime = audioBook.progress
       }
@@ -306,7 +373,6 @@ export default function Reader({ book, onClose }) {
   }
 
   // ----------------- Contrôles Audio -----------------
-  // Gérer le bouton lecture/pause
   const togglePlay = () => {
     if (!audioRef.current) return
     
@@ -321,26 +387,19 @@ export default function Reader({ book, onClose }) {
     setIsPlaying(!isPlaying)
   }
 
-  // Avancer ou reculer l’audio de quelques secondes
   const skip = (seconds) => {
     if (!audioRef.current) return
     const newTime = audioRef.current.currentTime + seconds
     audioRef.current.currentTime = Math.max(0, Math.min(newTime, duration))
   }
 
-  // Permettre à l’utilisateur de cliquer sur la barre de progression
   const handleProgressClick = (e) => {
     if (!audioRef.current || !duration) return
-    // Donne les dimensions et la position du rectangle de cet élément dans la page
     const rect = e.currentTarget.getBoundingClientRect()
     const percent = (e.clientX - rect.left) / rect.width
-    // e.clientX => position X du clic dans la fenêtre
-    // e.clientX - rect.left => distance depuis le début de la barre
-    // On divise par rect.width => on obtient le pourcentage du clic sur la barre
     audioRef.current.currentTime = percent * duration
   }
 
-  // Afficher le temps en mm:ss dans l’UI
   const formatTime = (seconds) => {
     if (!seconds || isNaN(seconds)) return '0:00'
     const mins = Math.floor(seconds / 60)
@@ -348,8 +407,31 @@ export default function Reader({ book, onClose }) {
     return `${mins}:${secs.toString().padStart(2, '0')}`
   }
 
+  // Fonction pour formater le temps de session
+  const formatSessionTime = (seconds) => {
+    const hours = Math.floor(seconds / 3600)
+    const mins = Math.floor((seconds % 3600) / 60)
+    const secs = seconds % 60
+
+    if (hours > 0) {
+      return `${hours}h ${mins}min`
+    }
+    if (mins > 0) {
+      return `${mins}min ${secs}s`
+    }
+    return `${secs}s`
+  }
+
   const handleClose = () => {
+    // Sauvegarder la progression
     saveProgress()
+    
+    // Sauvegarder la session de lecture
+    saveReadingSession()
+    
+    // Arrêter le timer
+    stopReadingTimer()
+    
     if (audioRef.current) {
       audioRef.current.pause()
     }
@@ -372,12 +454,18 @@ export default function Reader({ book, onClose }) {
 
         <div className="reader-progress-text">
           {book.type === 'audio'
-            ? `${formatTime(currentTime)} / ${formatTime(duration)}`
+            ? `${formatTime(currentTime)} / ${formatTime(duration)} • `
             : book.type === 'pdf' && audioLoaded
-            ? `Page ${currentPage}/${totalPages} • ${formatTime(currentTime)}/${formatTime(duration)}`
-            : `Page ${currentPage} / ${totalPages}`
+            ? `Page ${currentPage}/${totalPages} • ${formatTime(currentTime)}/${formatTime(duration)} • `
+            : `Page ${currentPage} / ${totalPages} • `
           }
+          
+          {/* Afficher le temps de lecture de cette session */}
+          <span className="session-timer">
+            <Timer size={18}/> {formatSessionTime(totalSessionTime)}
+          </span>
         </div>
+
       </div>
 
       {/* Contenu */}
@@ -409,9 +497,8 @@ export default function Reader({ book, onClose }) {
         {/* PDF */}
         {book.type === 'pdf' && !isLoading && !error && (
           <>
-            <div className="pdf-reader">
-              <canvas id="pdf-canvas" className="pdf-page-canvas"></canvas>
-            </div>
+            <canvas id="pdf-canvas" className="pdf-page-canvas"></canvas>
+            
             <div className="reader-nav reader-nav-left">
               <button 
                 className="reader-nav-btn" 
@@ -422,6 +509,7 @@ export default function Reader({ book, onClose }) {
                 <ChevronLeft size={24} />
               </button>
             </div>
+            
             <div className="reader-nav reader-nav-right">
               <button 
                 className="reader-nav-btn" 

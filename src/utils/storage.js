@@ -295,3 +295,219 @@ export const getLinkedAudio = (bookId) => {
 
   return currentUser.library.find(b => b.id === book.linkedAudioId)
 }
+
+// ===================== ANNOTATIONS et BOOKMARKS =====================
+
+// Ajouter une annotation à une page spécifique
+export const addAnnotation = (bookId, annotation) => {
+  const currentUser = getCurrentUser()
+  if (!currentUser) return { success: false, error: 'Utilisateur non connecté' }
+
+  const users = getUsers()
+  const userIndex = users.findIndex(u => u.id === currentUser.id)
+  if (userIndex === -1) return { success: false, error: 'Utilisateur introuvable' }
+
+  const bookIndex = users[userIndex].library.findIndex(b => b.id === bookId)
+  if (bookIndex === -1) return { success: false, error: 'Livre introuvable' }
+
+  // Créer le tableau annotations s'il n'existe pas
+  if (!users[userIndex].library[bookIndex].annotations) {
+    users[userIndex].library[bookIndex].annotations = []
+  }
+
+  // Créer l'annotation avec un ID unique
+  const newAnnotation = {
+    id: 'annotation_' + Date.now(),
+    page: annotation.page,           // Numéro de la page
+    text: annotation.text,            // Texte de l'annotation
+    color: annotation.color || 'yellow', // Couleur du surlignage
+    createdAt: new Date().toISOString()
+  }
+
+  // Ajouter l'annotation au livre
+  users[userIndex].library[bookIndex].annotations.push(newAnnotation)
+  
+  saveUsers(users)
+  setCurrentUser(users[userIndex])
+
+  console.log(`Annotation ajoutée à la page ${annotation.page}`)
+  return { success: true, annotation: newAnnotation }
+}
+
+// Supprimer une annotation
+export const deleteAnnotation = (bookId, annotationId) => {
+  const currentUser = getCurrentUser()
+  if (!currentUser) return { success: false }
+
+  const users = getUsers()
+  const userIndex = users.findIndex(u => u.id === currentUser.id)
+  if (userIndex === -1) return { success: false }
+
+  const bookIndex = users[userIndex].library.findIndex(b => b.id === bookId)
+  if (bookIndex === -1) return { success: false }
+
+  // Filtrer pour enlever l'annotation avec cet ID
+  if (users[userIndex].library[bookIndex].annotations) {
+    users[userIndex].library[bookIndex].annotations = 
+      users[userIndex].library[bookIndex].annotations.filter(a => a.id !== annotationId)
+  }
+  
+  saveUsers(users)
+  setCurrentUser(users[userIndex])
+
+  return { success: true }
+}
+
+// Récupérer toutes les annotations d'un livre
+export const getAnnotations = (bookId) => {
+  const currentUser = getCurrentUser()
+  if (!currentUser) return []
+
+  const book = currentUser.library.find(b => b.id === bookId)
+  return book?.annotations || []
+}
+
+// ===================== BOOKMARKS =====================
+
+// Ajouter un bookmark
+export const addBookmark = (bookId, page, label) => {
+  const currentUser = getCurrentUser()
+  if (!currentUser) return { success: false }
+
+  const users = getUsers()
+  const userIndex = users.findIndex(u => u.id === currentUser.id)
+  if (userIndex === -1) return { success: false }
+
+  const bookIndex = users[userIndex].library.findIndex(b => b.id === bookId)
+  if (bookIndex === -1) return { success: false }
+
+  // Créer le tableau bookmarks s'il n'existe pas
+  if (!users[userIndex].library[bookIndex].bookmarks) {
+    users[userIndex].library[bookIndex].bookmarks = []
+  }
+
+  const newBookmark = {
+    id: 'bookmark_' + Date.now(),
+    page: page,
+    label: label || `Page ${page}`,  // Label par défaut
+    createdAt: new Date().toISOString()
+  }
+
+  users[userIndex].library[bookIndex].bookmarks.push(newBookmark)
+  
+  saveUsers(users)
+  setCurrentUser(users[userIndex])
+
+  console.log(`Bookmark ajouté à la page ${page}`)
+  return { success: true, bookmark: newBookmark }
+}
+
+// Supprimer un bookmark
+export const deleteBookmark = (bookId, bookmarkId) => {
+  const currentUser = getCurrentUser()
+  if (!currentUser) return { success: false }
+
+  const users = getUsers()
+  const userIndex = users.findIndex(u => u.id === currentUser.id)
+  if (userIndex === -1) return { success: false }
+
+  const bookIndex = users[userIndex].library.findIndex(b => b.id === bookId)
+  if (bookIndex === -1) return { success: false }
+
+  if (users[userIndex].library[bookIndex].bookmarks) {
+    users[userIndex].library[bookIndex].bookmarks = 
+      users[userIndex].library[bookIndex].bookmarks.filter(b => b.id !== bookmarkId)
+  }
+  
+  saveUsers(users)
+  setCurrentUser(users[userIndex])
+
+  return { success: true }
+}
+
+// Récupérer tous les bookmarks d'un livre
+export const getBookmarks = (bookId) => {
+  const currentUser = getCurrentUser()
+  if (!currentUser) return []
+
+  const book = currentUser.library.find(b => b.id === bookId)
+  return book?.bookmarks || []
+}
+
+// ===================== HISTORIQUE DE LECTURE =====================
+
+// Ajouter une session de lecture à l'historique
+export const addReadingSession = (bookId, duration) => {
+  const currentUser = getCurrentUser()
+  if (!currentUser) return { success: false }
+
+  const users = getUsers()
+  const userIndex = users.findIndex(u => u.id === currentUser.id)
+  if (userIndex === -1) return { success: false }
+
+  const bookIndex = users[userIndex].library.findIndex(b => b.id === bookId)
+  if (bookIndex === -1) return { success: false }
+
+  // Créer le tableau readingHistory s'il n'existe pas
+  if (!users[userIndex].library[bookIndex].readingHistory) {
+    users[userIndex].library[bookIndex].readingHistory = []
+  }
+
+  const session = {
+    id: 'session_' + Date.now(),
+    date: new Date().toISOString(),
+    duration: duration,  // En secondes
+    createdAt: new Date().toISOString()
+  }
+
+  users[userIndex].library[bookIndex].readingHistory.push(session)
+  
+  saveUsers(users)
+  setCurrentUser(users[userIndex])
+
+  return { success: true, session }
+}
+
+// Récupérer l'historique de lecture d'un livre
+export const getReadingHistory = (bookId) => {
+  const currentUser = getCurrentUser()
+  if (!currentUser) return []
+
+  const book = currentUser.library.find(b => b.id === bookId)
+  return book?.readingHistory || []
+}
+
+// Calculer le temps total de lecture d'un livre
+export const getTotalReadingTime = (bookId) => {
+  const history = getReadingHistory(bookId)
+  // Additionner toutes les durées
+  return history.reduce((total, session) => total + session.duration, 0)
+}
+
+// Récupérer l'historique global de tous les livres
+export const getAllReadingHistory = () => {
+  const currentUser = getCurrentUser()
+  if (!currentUser) return []
+
+  const allHistory = []
+  
+  // Parcourir chaque livre
+  currentUser.library.forEach(book => {
+    if (book.readingHistory && book.readingHistory.length > 0) {
+      // Ajouter les infos du livre à chaque session
+      book.readingHistory.forEach(session => {
+        allHistory.push({
+          ...session,
+          bookId: book.id,
+          bookTitle: book.titre,
+          bookAuthor: book.auteur,
+          bookCover: book.couverture,
+          bookType: book.type
+        })
+      })
+    }
+  })
+
+  // Trier par date (plus récent en premier)
+  return allHistory.sort((a, b) => new Date(b.date) - new Date(a.date))
+}

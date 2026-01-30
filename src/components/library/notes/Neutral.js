@@ -4,8 +4,8 @@ import { Minus } from 'lucide-react';
 
 export default function Neutral({ onBookClick }) {
   const neutralBooks = getUserBooks().filter(b => b.rating === 'neutral');
-  const books = neutralBooks.filter(b => b.type === 'book');
-  const audiobooks = neutralBooks.filter(b => b.type === 'audiobook');
+  const books = neutralBooks.filter(b => b.type === 'pdf');
+  const audiobooks = neutralBooks.filter(b => b.type === 'audio');
 
   if (neutralBooks.length === 0) {
     return (

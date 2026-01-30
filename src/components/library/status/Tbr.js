@@ -4,8 +4,8 @@ import { Book } from 'lucide-react';
 
 export default function Tbr({ onBookClick }) {
   const tbrBooks = getUserBooks().filter(b => b.status === 'not_started');
-  const books = tbrBooks.filter(b => b.type === 'book');
-  const audiobooks = tbrBooks.filter(b => b.type === 'audiobook');
+  const books = tbrBooks.filter(b => b.type === 'pdf');
+  const audiobooks = tbrBooks.filter(b => b.type === 'audio');
 
   if (tbrBooks.length === 0) {
     return (
